@@ -67,7 +67,7 @@ Supports bytecode versions 3-14. Closures are native Luau functions, so recursio
 
 ## Benchmarks
 
-Measured on a Ryzen 9 8940HX using Luau 0.749 on December 7, 2026.
+Measured on a Ryzen 9 8940HX using Luau 0.749
 
 ### Execution
 
