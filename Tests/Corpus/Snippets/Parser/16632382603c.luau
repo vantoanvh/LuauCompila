@@ -1,0 +1,1 @@
+empty_attribute_name_is_not_allowed

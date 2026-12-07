@@ -1,0 +1,3 @@
+
+local x = ...
+return if x.data then x.data else 0

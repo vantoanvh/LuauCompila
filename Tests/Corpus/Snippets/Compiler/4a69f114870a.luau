@@ -1,0 +1,3 @@
+
+local a, b, c = ...
+return Vector3.new(a, b, c)

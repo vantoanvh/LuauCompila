@@ -1,0 +1,1 @@
+Expected 'end' (to close 'function' at line 3), got <eof>

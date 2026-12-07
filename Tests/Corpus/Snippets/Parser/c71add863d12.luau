@@ -1,0 +1,1 @@
+Expected identifier when parsing type name, got '5'

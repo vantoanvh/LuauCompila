@@ -1,0 +1,1 @@
+capture_broken_comment_at_the_start_of_the_file

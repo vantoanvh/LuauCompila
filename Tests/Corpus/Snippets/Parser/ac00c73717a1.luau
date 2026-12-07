@@ -1,0 +1,1 @@
+inner_and_outer_scope_of_functions_have_correct_end_position

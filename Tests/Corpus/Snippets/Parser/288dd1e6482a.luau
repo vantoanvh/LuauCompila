@@ -1,0 +1,1 @@
+nonstrict_mode

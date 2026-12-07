@@ -1,0 +1,1 @@
+while true do continue print(5) end

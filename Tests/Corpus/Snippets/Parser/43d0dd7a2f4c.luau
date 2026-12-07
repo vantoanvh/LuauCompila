@@ -1,0 +1,1 @@
+while local x: number = y do end

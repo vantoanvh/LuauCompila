@@ -1,0 +1,1 @@
+Expected 'function' after local declaration with attribute, but got 'x' instead

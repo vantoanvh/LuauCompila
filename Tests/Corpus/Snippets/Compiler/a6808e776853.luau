@@ -1,0 +1,1 @@
+local not_string = 42; local world = "world"; return `hello, {world} {not_string}!`

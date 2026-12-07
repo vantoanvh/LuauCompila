@@ -1,0 +1,1 @@
+class_metamethod_access_is_not_private

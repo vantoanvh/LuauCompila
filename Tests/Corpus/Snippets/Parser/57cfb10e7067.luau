@@ -1,0 +1,1 @@
+class_private_access_only_inside_method_body

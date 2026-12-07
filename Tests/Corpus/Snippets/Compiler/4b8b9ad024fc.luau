@@ -1,0 +1,1 @@
+repeat local a a = 5 until a - 4 < 0 or a - 4 >= 0

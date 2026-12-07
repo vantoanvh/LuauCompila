@@ -1,0 +1,1 @@
+local a = 1 a = a or 2 return a

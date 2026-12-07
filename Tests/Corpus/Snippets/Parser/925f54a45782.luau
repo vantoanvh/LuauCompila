@@ -1,0 +1,1 @@
+Attributes are not supported on class declarations

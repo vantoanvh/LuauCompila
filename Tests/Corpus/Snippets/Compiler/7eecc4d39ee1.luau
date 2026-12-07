@@ -1,0 +1,1 @@
+type function a() return types.any end

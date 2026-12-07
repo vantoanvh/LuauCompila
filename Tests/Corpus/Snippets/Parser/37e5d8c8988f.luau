@@ -1,0 +1,1 @@
+Class properties cannot start with '__'

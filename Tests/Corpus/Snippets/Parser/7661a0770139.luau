@@ -1,0 +1,1 @@
+return_type_is_an_intersection_type_if_led_with_one_parenthesized_type

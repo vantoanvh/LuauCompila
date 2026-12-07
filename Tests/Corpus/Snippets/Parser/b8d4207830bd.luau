@@ -1,0 +1,1 @@
+bare_class_assigns_to_function_parameter_and_upvalue

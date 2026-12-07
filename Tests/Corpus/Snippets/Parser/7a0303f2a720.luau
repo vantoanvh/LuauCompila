@@ -1,0 +1,1 @@
+function_start_locations_are_before_attributes

@@ -1,0 +1,1 @@
+local a, b = vector.create(1, 2, 3), vector.create(1, 2, 4); return a == a, a ~= b

@@ -1,0 +1,1 @@
+Variable 'Foo' is constant and may not be reassigned

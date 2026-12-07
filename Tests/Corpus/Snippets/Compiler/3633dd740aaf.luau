@@ -1,0 +1,1 @@
+local a = "hello " local b, c = ...; a ..= tostring(a) .. tostring(b) return a

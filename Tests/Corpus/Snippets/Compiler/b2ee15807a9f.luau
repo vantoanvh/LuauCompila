@@ -1,0 +1,1 @@
+local c = ... local a = {} a.b = 2 a.b = c

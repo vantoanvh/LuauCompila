@@ -1,0 +1,1 @@
+class_decl_location_includes_modifier

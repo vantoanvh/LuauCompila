@@ -1,0 +1,1 @@
+return test.some_nil, test.some_boolean, test.some_number, test.some_string

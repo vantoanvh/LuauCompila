@@ -1,0 +1,1 @@
+local_class_can_shadow_local_class

@@ -1,0 +1,1 @@
+return a and 1 or 0

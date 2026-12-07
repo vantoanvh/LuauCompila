@@ -1,0 +1,1 @@
+for k,v in next,{} do print(k,v) end

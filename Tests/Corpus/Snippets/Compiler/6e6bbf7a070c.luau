@@ -1,0 +1,1 @@
+return Enum.EasingStyle.Linear

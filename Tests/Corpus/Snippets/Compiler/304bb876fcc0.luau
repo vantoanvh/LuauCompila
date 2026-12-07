@@ -1,0 +1,1 @@
+return type(vector.create(0, 0, 0))

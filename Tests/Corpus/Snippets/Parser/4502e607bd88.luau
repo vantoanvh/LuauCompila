@@ -1,0 +1,1 @@
+recover_type_index_name_keyword

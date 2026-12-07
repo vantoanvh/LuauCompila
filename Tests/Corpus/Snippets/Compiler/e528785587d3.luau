@@ -1,0 +1,1 @@
+while false do print(1) end

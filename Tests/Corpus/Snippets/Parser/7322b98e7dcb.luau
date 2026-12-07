@@ -1,0 +1,1 @@
+ class Hello public x: number public x: string end 

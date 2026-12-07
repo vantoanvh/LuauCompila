@@ -1,0 +1,1 @@
+'export' must be followed by an identifier, 'function', or a class declaration

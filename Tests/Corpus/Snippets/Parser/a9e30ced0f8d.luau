@@ -1,0 +1,1 @@
+function f() if false then elseif false then elseif false then elseif false then elseif false then elseif false then elseif false then elseif false then elseif false then elseif false then elseif false then end end

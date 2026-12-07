@@ -1,0 +1,1 @@
+function foo(a, b: { [number]: number}) return a + b end

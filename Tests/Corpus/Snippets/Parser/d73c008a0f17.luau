@@ -1,0 +1,1 @@
+@deprecated can be parametrized only by 1 argument

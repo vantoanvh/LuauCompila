@@ -1,0 +1,1 @@
+local a, b = math.rand() a = 42 function foo() return function() return a + b end end

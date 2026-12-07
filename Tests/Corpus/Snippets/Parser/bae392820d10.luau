@@ -1,0 +1,1 @@
+type_names_can_contain_dots

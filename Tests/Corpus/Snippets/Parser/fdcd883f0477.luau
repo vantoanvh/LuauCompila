@@ -1,0 +1,1 @@
+Expected default type after type name

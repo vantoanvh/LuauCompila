@@ -1,0 +1,1 @@
+mode_is_unset_if_no_hot_comment

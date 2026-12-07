@@ -1,0 +1,3 @@
+
+@checked declare foo: number
+    

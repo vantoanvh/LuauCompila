@@ -1,0 +1,1 @@
+get_a_nice_error_when_there_is_no_comma_after_last_table_member

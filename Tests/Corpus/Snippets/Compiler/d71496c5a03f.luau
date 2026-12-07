@@ -1,0 +1,1 @@
+repeat local r = math.random() if r > 0.5 then continue end r = r + 0.3 until r < 0.5

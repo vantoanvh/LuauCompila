@@ -1,0 +1,1 @@
+local arr = {} local b = ... arr[0] = b arr[1] = b arr[256] = b arr[257] = b

@@ -1,0 +1,1 @@
+can_parse_leading_ampersand_intersections_successfully

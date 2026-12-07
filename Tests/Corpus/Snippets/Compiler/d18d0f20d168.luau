@@ -1,0 +1,1 @@
+local a = true if b and a then return 1 end

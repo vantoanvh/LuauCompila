@@ -1,0 +1,1 @@
+Expected a statement, got ','; did you forget to wrap the list of return types in parentheses?

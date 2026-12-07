@@ -1,0 +1,1 @@
+functions_can_return_0_values

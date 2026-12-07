@@ -1,0 +1,1 @@
+return math.abs(-42), math.floor(-1.5), math.sqrt(9), (tostring(2))

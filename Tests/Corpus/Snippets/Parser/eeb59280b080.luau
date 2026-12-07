@@ -1,0 +1,1 @@
+class_cannot_declare_more_than_256_private_properties

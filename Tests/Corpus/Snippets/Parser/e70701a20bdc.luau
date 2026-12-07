@@ -1,0 +1,1 @@
+stop_if_line_ends_with_hyphen

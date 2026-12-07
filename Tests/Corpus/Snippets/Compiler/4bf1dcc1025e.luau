@@ -1,0 +1,3 @@
+
+local x = ...
+return if x then 0 else x

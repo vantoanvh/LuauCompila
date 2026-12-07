@@ -1,0 +1,1 @@
+local a = ... if not a then return 5 end

@@ -1,0 +1,1 @@
+return if true then 1 elseif true then 2 else 3

@@ -1,0 +1,1 @@
+attributes_are_not_supported_on_local_classes

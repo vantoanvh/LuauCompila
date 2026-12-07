@@ -1,0 +1,1 @@
+extern_read_write_attributes

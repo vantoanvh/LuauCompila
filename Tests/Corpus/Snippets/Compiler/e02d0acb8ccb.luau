@@ -1,0 +1,3 @@
+
+local obj = ...
+local b = 1 == obj

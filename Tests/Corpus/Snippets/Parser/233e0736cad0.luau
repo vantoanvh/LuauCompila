@@ -1,0 +1,1 @@
+can_parse_leading_bar_unions_successfully

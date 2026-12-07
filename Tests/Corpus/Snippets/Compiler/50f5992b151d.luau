@@ -1,0 +1,1 @@
+math = {} function math.max() return 0 end function test() return math.max(1, 2) end

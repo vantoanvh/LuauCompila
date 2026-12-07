@@ -1,0 +1,1 @@
+local a = 1 function foo() return a + a end function bar() a = 5 end

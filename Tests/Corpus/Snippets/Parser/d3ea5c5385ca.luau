@@ -1,0 +1,3 @@
+
+        local foo: SomeModule.CoolType
+    

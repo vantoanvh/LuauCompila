@@ -1,0 +1,1 @@
+local a = false if a and b then b() end

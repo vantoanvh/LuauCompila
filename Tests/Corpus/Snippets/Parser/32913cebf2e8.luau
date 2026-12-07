@@ -1,0 +1,1 @@
+type Y<T... = (string) -> number> = {}

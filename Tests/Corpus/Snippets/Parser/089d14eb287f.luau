@@ -1,0 +1,1 @@
+get_a_nice_error_when_there_is_no_comma_between_table_members

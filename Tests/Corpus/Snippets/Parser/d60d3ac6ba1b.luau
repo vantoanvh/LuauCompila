@@ -1,0 +1,1 @@
+Mixing union and intersection types is not allowed; consider wrapping in parentheses.

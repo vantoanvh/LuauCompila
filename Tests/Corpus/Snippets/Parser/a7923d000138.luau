@@ -1,0 +1,1 @@
+'self' must be present as the unannotated first parameter

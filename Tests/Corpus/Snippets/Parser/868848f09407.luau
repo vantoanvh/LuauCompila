@@ -1,0 +1,1 @@
+Using 'function' as a type annotation is not supported, consider replacing with a function type annotation e.g. '(...any) -> ...any'

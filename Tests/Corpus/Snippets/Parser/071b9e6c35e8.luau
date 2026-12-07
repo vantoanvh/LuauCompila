@@ -1,0 +1,1 @@
+functions_can_have_a_function_type_annotation

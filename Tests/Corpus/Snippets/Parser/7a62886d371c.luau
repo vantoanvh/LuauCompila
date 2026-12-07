@@ -1,0 +1,1 @@
+Only constant string allowed as value for 'use'

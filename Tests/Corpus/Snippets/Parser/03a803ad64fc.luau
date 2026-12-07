@@ -1,0 +1,1 @@
+Type function cannot assign to outer local 'Foo'

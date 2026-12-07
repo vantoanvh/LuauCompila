@@ -1,0 +1,1 @@
+while true do if math.random() < 0.5 then break end end

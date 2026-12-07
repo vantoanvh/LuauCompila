@@ -1,0 +1,1 @@
+parse_attributes_on_function_type_declaration_in_table

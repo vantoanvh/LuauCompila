@@ -1,0 +1,1 @@
+do foo{x=1} end

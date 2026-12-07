@@ -1,0 +1,1 @@
+local a = ... if not (false or a) then print(1) end

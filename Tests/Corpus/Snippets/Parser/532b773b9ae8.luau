@@ -1,0 +1,1 @@
+Expected identifier when parsing method name, got '('

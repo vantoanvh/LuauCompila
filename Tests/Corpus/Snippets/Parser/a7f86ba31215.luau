@@ -1,0 +1,1 @@
+intersection_of_two_function_types_if_no_returns

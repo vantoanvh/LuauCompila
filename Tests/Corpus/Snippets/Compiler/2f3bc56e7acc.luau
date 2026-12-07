@@ -1,0 +1,1 @@
+local arr = {} return arr[0], arr[1], arr[256], arr[257]

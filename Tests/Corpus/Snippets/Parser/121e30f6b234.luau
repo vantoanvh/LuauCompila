@@ -1,0 +1,3 @@
+
+        declare class: { x: number }
+    

@@ -1,0 +1,1 @@
+<A>(A, string, boolean?) -> number

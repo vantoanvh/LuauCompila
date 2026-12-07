@@ -1,0 +1,1 @@
+local a = ... return not a

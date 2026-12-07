@@ -1,0 +1,1 @@
+classes_work_after_other_statements

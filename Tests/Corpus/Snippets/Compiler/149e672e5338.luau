@@ -1,0 +1,1 @@
+return vector.one == vector.create(1, 1, 1)

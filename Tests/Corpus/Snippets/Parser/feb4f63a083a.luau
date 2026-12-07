@@ -1,0 +1,1 @@
+local function foo(a, b): (number, number) end

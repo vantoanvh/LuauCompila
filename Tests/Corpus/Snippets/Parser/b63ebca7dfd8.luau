@@ -1,0 +1,1 @@
+Expected 'function' after export declaration with attribute, but got 'local' instead

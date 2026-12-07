@@ -1,0 +1,1 @@
+Expected ':' when parsing global variable declaration, got 'Foo'

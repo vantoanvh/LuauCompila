@@ -1,0 +1,1 @@
+other_places_where_type_annotations_are_allowed

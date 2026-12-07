@@ -1,0 +1,1 @@
+local ip = ipairs ip = pairs for k,v in ip({}) do end

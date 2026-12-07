@@ -1,0 +1,1 @@
+Only class properties and functions can be declared within a class

@@ -1,0 +1,1 @@
+ipairs = pairs for k,v in ipairs({}) do end

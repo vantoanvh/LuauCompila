@@ -1,0 +1,1 @@
+type MyFunc = (a: number, b: string, c: number) -> string

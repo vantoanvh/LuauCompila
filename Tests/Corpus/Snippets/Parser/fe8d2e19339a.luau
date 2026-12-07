@@ -1,0 +1,1 @@
+empty_function_type_error_recovery

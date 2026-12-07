@@ -1,0 +1,1 @@
+Expected '=' when parsing type alias, got <eof>

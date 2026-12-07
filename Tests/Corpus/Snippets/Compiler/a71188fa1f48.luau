@@ -1,0 +1,1 @@
+local a = false if b.test and a then return 1 end

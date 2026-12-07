@@ -1,0 +1,1 @@
+Classes cannot define '__metatable' as a metamethod

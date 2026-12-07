@@ -1,0 +1,1 @@
+result = if condition1 then 10 elseif condition2 then 20 elseif condition3 then 30 else 40

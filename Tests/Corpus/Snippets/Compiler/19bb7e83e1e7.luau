@@ -1,0 +1,1 @@
+local a, b = 1, 3 return a + 1, b

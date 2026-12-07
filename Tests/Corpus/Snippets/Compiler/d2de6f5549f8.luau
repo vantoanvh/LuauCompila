@@ -1,0 +1,1 @@
+local ip = ipairs function foo() for k,v in ip({}) do end end

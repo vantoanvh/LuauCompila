@@ -1,0 +1,1 @@
+all_disallowed_metamethods

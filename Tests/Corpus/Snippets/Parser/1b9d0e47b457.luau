@@ -1,0 +1,1 @@
+tables_can_use_semicolons

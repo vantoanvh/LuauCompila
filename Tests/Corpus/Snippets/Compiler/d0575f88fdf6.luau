@@ -1,0 +1,1 @@
+math = {} return math.abs(-5)

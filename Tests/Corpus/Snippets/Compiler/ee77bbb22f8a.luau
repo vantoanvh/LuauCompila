@@ -1,0 +1,1 @@
+function foo(a, b) return function() return a end end

@@ -1,0 +1,1 @@
+Expected blank or 'read' or 'write' attribute, got 'wRITE'

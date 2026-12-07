@@ -1,0 +1,1 @@
+allow_unicode_in_string

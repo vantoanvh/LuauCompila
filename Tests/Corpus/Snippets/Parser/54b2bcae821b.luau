@@ -1,0 +1,1 @@
+const function a() return 42 end; a = 43

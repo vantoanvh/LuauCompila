@@ -1,0 +1,1 @@
+while const x: number = y do end

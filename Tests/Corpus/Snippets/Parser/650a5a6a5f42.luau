@@ -1,0 +1,1 @@
+Expected identifier when parsing class reference expression, got '42'

@@ -1,0 +1,1 @@
+Classes cannot define '__index' as a metamethod

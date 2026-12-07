@@ -1,0 +1,1 @@
+local b; const a = 42; a, b = 43

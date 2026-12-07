@@ -1,0 +1,1 @@
+Only literals can be passed as arguments for attributes

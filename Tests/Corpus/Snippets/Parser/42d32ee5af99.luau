@@ -1,0 +1,1 @@
+local foo = 1; type function bar() print(foo) end

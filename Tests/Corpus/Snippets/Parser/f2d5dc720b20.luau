@@ -1,0 +1,1 @@
+function_return_type_should_disambiguate_from_function_type_and_multiple_returns

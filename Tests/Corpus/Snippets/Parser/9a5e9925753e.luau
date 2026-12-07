@@ -1,0 +1,1 @@
+class_private_method_call

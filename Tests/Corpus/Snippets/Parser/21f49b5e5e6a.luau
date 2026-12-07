@@ -1,0 +1,1 @@
+local a: <T>(number -> string

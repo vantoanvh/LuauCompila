@@ -1,0 +1,1 @@
+open_class_with_each_decl_modifier

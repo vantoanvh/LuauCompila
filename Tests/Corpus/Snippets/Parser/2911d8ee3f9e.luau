@@ -1,0 +1,1 @@
+export_is_an_identifier_only_when_followed_by_type

@@ -1,0 +1,3 @@
+
+local obj = ...
+local b = "Hello, Sailor!" == obj

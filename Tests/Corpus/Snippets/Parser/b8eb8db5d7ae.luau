@@ -1,0 +1,1 @@
+deprecated_declare_class_syntax_is_rejected

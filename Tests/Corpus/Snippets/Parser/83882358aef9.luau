@@ -1,0 +1,1 @@
+class_self_cannot_be_annotated

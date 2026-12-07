@@ -1,0 +1,1 @@
+Function return type annotations are written after ':' instead of '->'

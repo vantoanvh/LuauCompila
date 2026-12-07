@@ -1,0 +1,1 @@
+local not_string = 42; local str = "%s%s%s"; return `hello, {str} {not_string}!`

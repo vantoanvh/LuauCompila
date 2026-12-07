@@ -1,0 +1,1 @@
+'export' may only be applied to top-level statements

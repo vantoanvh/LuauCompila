@@ -1,0 +1,1 @@
+type_group_in_type_arguments_location_includes_parentheses

@@ -1,0 +1,1 @@
+type MyFunc = (number) -> (d: number) <a, b, c> -> number

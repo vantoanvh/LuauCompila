@@ -1,0 +1,1 @@
+return nil, true, 42, 'hello'

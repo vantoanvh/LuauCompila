@@ -1,0 +1,1 @@
+local_class_is_visible_inside_its_own_methods

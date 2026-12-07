@@ -1,0 +1,1 @@
+Expected `with` keyword before listing properties of the external type, but got prop instead

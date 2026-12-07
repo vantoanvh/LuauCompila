@@ -1,0 +1,1 @@
+class_recovery_error_in_property_type

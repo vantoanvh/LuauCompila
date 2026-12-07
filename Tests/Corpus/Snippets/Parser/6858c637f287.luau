@@ -1,0 +1,1 @@
+local_class_is_lexically_scoped

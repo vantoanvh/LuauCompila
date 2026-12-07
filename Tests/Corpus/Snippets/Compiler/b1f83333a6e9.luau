@@ -1,0 +1,1 @@
+local a, b = ... if not (not (a < b)) then return 5 end

@@ -1,0 +1,1 @@
+Cannot have more than one indexer on an extern type

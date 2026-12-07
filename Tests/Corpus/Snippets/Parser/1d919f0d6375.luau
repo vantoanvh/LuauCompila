@@ -1,0 +1,1 @@
+no_class_after_open

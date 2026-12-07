@@ -1,0 +1,1 @@
+parse_attribute_on_export_function_stat

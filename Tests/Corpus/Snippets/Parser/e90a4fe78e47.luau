@@ -1,0 +1,1 @@
+Expected '->' when parsing function type, got '<'

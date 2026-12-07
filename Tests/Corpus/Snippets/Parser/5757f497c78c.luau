@@ -1,0 +1,1 @@
+parse_class_declarations_unaffected_by_global_flag

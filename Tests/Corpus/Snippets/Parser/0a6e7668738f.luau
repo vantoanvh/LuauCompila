@@ -1,0 +1,1 @@
+return if const y = getValue() then y else 0

@@ -1,0 +1,1 @@
+Interpolated string literals cannot be used as types

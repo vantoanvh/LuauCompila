@@ -1,0 +1,1 @@
+type_alias_should_point_to_string

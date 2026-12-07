@@ -1,0 +1,1 @@
+Classes cannot define '__type' as a metamethod

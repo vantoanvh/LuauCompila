@@ -1,0 +1,1 @@
+function_return_type_should_parse_as_function_type_annotation_with_no_args

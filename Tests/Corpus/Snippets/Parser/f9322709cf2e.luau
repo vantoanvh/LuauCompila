@@ -1,0 +1,1 @@
+Public class properties cannot begin with '_'

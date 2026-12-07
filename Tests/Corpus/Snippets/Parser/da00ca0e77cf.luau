@@ -1,0 +1,1 @@
+allocator_can_be_moved

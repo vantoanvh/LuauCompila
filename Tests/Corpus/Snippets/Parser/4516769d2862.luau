@@ -1,0 +1,1 @@
+The 'self' parameter cannot have a type annotation

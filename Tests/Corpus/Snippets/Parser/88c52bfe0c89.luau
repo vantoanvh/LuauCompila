@@ -1,0 +1,1 @@
+Classes cannot define '__newindex' as a metamethod

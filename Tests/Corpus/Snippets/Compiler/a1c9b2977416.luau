@@ -1,0 +1,1 @@
+local a = false return a and b

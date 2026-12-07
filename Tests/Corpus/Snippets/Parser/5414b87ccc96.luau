@@ -1,0 +1,1 @@
+bare_class_cannot_assign_to_local_outside_type_function

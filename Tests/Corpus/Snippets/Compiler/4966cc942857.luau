@@ -1,0 +1,1 @@
+local abs = math.abs abs = nil return abs(-5)

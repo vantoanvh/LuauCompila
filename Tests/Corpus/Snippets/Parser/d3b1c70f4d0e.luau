@@ -1,0 +1,1 @@
+classes_can_only_have_functions_and_properties

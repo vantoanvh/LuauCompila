@@ -1,0 +1,1 @@
+local function foo() return foo() end

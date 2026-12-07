@@ -1,0 +1,1 @@
+cannot_write_multiple_values_in_type_groups

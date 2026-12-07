@@ -1,0 +1,1 @@
+function f() return if true then 1 elseif true then 2 elseif true then 3 elseif true then 4 elseif true then 5 elseif true then 6 elseif true then 7 elseif true then 8 elseif true then 9 elseif true then 10 else 11 end

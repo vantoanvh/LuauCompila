@@ -1,0 +1,1 @@
+class_private_access_in_nested_class_super

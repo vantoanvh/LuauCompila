@@ -1,0 +1,1 @@
+Expected a function type declaration after attribute, but got 'foo' instead

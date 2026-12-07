@@ -1,0 +1,1 @@
+class_extends_same_name_refers_to_outer_binding

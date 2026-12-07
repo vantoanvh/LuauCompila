@@ -1,0 +1,1 @@
+dont_parse_attribute_on_argument_non_function

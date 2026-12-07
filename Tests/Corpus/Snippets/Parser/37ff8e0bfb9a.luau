@@ -1,0 +1,1 @@
+declare extern type Foo with function a(self, ...) end

@@ -1,0 +1,1 @@
+classes_can_have_members_named_public

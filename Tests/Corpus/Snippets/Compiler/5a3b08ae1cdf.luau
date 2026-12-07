@@ -1,0 +1,1 @@
+local a,b,c = ... if a or not b or c then return 5 end

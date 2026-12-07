@@ -1,0 +1,1 @@
+return {key = 1, value = 2, [1] = 42}

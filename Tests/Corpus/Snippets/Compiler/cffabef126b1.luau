@@ -1,0 +1,1 @@
+local a = 1 local b = ... a = a and b return a

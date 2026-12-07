@@ -1,0 +1,1 @@
+Expected identifier when parsing variable name, got Unicode character U+2603

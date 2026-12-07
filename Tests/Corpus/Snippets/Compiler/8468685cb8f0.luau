@@ -1,0 +1,1 @@
+local hello = "hello"; local world = "world"; return hello .. " " .. world

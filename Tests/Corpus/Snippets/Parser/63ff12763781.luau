@@ -1,0 +1,1 @@
+local n: (string | number) = 2

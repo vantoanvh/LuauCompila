@@ -1,0 +1,1 @@
+function test() local function foo() return foo() end end

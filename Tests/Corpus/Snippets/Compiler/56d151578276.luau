@@ -1,0 +1,1 @@
+local a a, a.foo = 1, 2

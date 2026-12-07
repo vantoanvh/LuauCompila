@@ -1,0 +1,1 @@
+return if false then 10 else 20

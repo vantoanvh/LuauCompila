@@ -1,0 +1,1 @@
+leading_union_intersection_with_single_type_preserves_the_union_intersection_ast_node

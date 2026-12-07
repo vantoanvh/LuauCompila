@@ -1,0 +1,1 @@
+Expected 'function', 'local function', 'const function', 'declare function' or a function type declaration after attribute, but got 'for' instead

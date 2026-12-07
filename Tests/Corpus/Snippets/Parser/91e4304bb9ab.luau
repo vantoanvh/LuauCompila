@@ -1,0 +1,1 @@
+repeat local function a() continue end until false

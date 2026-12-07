@@ -1,0 +1,1 @@
+parse_checked_outside_decl_fails

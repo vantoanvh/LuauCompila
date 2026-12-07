@@ -1,0 +1,1 @@
+if const x, y = getValue() then end

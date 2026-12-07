@@ -1,0 +1,1 @@
+Private class properties cannot start with '__'

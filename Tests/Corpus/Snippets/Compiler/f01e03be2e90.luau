@@ -1,0 +1,1 @@
+function bar:foo(a, b) self = 42 return function() return self end end

@@ -1,0 +1,1 @@
+local a, b, c = ... if a < b and b < c then return 5 end

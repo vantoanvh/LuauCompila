@@ -1,0 +1,1 @@
+tables_should_have_an_indexer_and_keys

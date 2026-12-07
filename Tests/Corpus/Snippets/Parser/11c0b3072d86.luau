@@ -1,0 +1,1 @@
+Expected '}' (to close '{' at line 2), got 'local'

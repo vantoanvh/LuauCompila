@@ -1,0 +1,1 @@
+Duplicate class member 'hi'

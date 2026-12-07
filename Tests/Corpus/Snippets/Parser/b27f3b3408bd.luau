@@ -1,0 +1,1 @@
+parse_while_local_cst_annotation_colon_position

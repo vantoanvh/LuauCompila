@@ -1,0 +1,1 @@
+bare_class_assigns_to_existing_local

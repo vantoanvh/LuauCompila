@@ -1,0 +1,1 @@
+Private class properties must begin with '_'

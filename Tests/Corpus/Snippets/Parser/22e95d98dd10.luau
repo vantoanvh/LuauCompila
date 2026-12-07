@@ -1,0 +1,1 @@
+Classes cannot define '__mode' as a metamethod

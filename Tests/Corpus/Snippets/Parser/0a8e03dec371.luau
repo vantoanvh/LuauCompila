@@ -1,0 +1,1 @@
+return if local x = a() then (if local y = b() then y else 0) else -1

@@ -1,0 +1,1 @@
+end_extent_doesnt_consume_comments_even_with_capture

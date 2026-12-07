@@ -1,0 +1,1 @@
+dont_parse_attributes_on_non_function_stat

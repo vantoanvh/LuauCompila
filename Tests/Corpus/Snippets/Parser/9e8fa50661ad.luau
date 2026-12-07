@@ -1,0 +1,1 @@
+parse_parametrized_attribute_on_function_stat

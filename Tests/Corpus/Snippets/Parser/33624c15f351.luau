@@ -1,0 +1,1 @@
+parse_attribute_on_local_function_stat

@@ -1,0 +1,1 @@
+bare_class_cannot_reassign_constants

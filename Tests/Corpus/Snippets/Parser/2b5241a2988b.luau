@@ -1,0 +1,1 @@
+type_alias_should_work_when_name_is_also_local

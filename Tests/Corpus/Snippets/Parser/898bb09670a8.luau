@@ -1,0 +1,1 @@
+return if local x = a() then x elseif const y = b() then y else 0

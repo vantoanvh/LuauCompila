@@ -1,0 +1,1 @@
+return if false then error() else {}

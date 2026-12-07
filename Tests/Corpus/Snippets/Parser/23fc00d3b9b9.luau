@@ -1,0 +1,1 @@
+parse_error_missing_type_annotation

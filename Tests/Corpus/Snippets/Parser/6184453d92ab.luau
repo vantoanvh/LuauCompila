@@ -1,0 +1,1 @@
+parse_global_declaration_called_class

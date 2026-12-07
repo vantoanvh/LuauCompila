@@ -1,0 +1,1 @@
+tables_can_have_trailing_separator

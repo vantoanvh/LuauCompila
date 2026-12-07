@@ -1,0 +1,1 @@
+local abs = math.abs return abs(-5)

@@ -1,0 +1,1 @@
+local stop = false stop = true function test() repeat local r = math.random() if r > 0.5 then continue end r = r + 0.3 until (function() return stop or r < 0.5 end)() end

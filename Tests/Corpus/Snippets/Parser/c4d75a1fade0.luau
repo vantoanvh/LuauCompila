@@ -1,0 +1,1 @@
+return if local x, y = getValue() then x else 0

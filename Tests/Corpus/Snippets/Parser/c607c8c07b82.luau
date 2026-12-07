@@ -1,0 +1,1 @@
+All declaration parameters must be annotated

@@ -1,0 +1,3 @@
+
+local x, y = ...
+return if x then y else x :: number

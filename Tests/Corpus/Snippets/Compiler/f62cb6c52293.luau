@@ -1,0 +1,1 @@
+local abs = math.abs function foo() return abs(-5) end return foo()

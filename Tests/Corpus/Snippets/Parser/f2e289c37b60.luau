@@ -1,0 +1,1 @@
+class_extends_not_a_class

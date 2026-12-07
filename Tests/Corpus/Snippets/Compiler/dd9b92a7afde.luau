@@ -1,0 +1,3 @@
+
+local a, b, c = ...
+return math.min(a, b, c) + math.clamp(a, b, c)

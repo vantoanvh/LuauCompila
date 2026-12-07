@@ -1,0 +1,1 @@
+functions_can_have_return_annotations

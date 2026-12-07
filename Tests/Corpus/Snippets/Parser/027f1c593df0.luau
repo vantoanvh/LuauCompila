@@ -1,0 +1,1 @@
+class_public_function

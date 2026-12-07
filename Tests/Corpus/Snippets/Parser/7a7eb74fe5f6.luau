@@ -1,0 +1,1 @@
+All declaration parameters aside from 'self' must be annotated

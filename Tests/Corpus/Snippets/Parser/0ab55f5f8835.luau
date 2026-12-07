@@ -1,0 +1,6 @@
+return [=[
+foo
+bar
+
+baz
+]=]

@@ -1,0 +1,1 @@
+Return types in function type annotations are written after '->' instead of ':'

@@ -1,0 +1,3 @@
+
+local x: vector = ...
+return 2 + x.x, 2 - x.x, 2 * x.x, 2 / x.x, 2 + x.Y, 2 - x.Y, 2 * x.Y, 2 / x.Y

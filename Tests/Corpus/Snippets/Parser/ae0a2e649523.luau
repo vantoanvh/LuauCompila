@@ -1,0 +1,1 @@
+recover_from_bad_table_type

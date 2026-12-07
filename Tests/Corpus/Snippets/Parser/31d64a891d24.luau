@@ -1,0 +1,1 @@
+error_on_non_utf8_sequence

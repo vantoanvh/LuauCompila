@@ -1,0 +1,1 @@
+type_alias_should_not_interfere_with_type_function_call_or_assignment

@@ -1,0 +1,1 @@
+type P<T...> = () -> T... type B = P<(x: number, y: string)>

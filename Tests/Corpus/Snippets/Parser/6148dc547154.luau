@@ -1,0 +1,1 @@
+Unknown argument 'foo' for @deprecated. Only string constants for 'use' and 'reason' are allowed

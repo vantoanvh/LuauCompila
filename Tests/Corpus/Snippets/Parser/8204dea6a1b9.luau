@@ -1,0 +1,1 @@
+error_message_for_using_function_as_type_annotation

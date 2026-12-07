@@ -1,0 +1,1 @@
+result = if condition then 10 else 20

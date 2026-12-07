@@ -1,0 +1,1 @@
+parse_interpolated_string_without_end_brace_in_table

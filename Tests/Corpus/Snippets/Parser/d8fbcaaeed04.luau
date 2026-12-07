@@ -1,0 +1,1 @@
+mixed_intersection_and_union_allowed_when_parenthesized

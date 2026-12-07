@@ -1,0 +1,1 @@
+function clamp(t,a,b) return math.min(math.max(t,a),b) end

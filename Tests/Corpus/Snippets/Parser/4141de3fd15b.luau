@@ -1,0 +1,1 @@
+public_metamethods_are_allowed

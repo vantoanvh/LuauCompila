@@ -1,0 +1,1 @@
+type function foo() local v1 = 1; type function bar() print(v1) end end

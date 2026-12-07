@@ -1,0 +1,1 @@
+class_and_open_are_contextual_after_local_and_const

@@ -1,0 +1,1 @@
+type Fn = (any, string | number | <a>()) -> any

@@ -1,0 +1,1 @@
+local a = 1 function foo() a += 4 end

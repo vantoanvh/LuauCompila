@@ -1,0 +1,1 @@
+type Fn = (any, string | number | (number, number)) -> any

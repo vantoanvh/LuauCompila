@@ -1,0 +1,1 @@
+return if const then y else 0

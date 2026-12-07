@@ -1,0 +1,1 @@
+return nil == 1, nil ~= 1, nil == nil, nil ~= nil

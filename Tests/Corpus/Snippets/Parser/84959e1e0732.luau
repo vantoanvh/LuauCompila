@@ -1,0 +1,1 @@
+disallow_double_underscore_properties
