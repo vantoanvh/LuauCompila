@@ -7,6 +7,8 @@
 	Types and helpers shared by the BakedVM loader and its generated handler families.
 ]]
 
+const Classes = require("../Classes")
+
 --// Environment changes in the VM are not supposed to alter the behaviour of the VM so we localise globals beforehand
 
 const Select = select
@@ -48,6 +50,11 @@ export type Proto = {
 	Cells: { boolean },
 	Make: Factory,
 }
+
+-- A user-defined class, and a CONSTRUCT site (Source/Classes.luau).
+export type Class = Classes.Class
+
+export type Site = Classes.Site
 
 const LuaMultRet = -1
 const EmptyVarargs: { any } = {}
@@ -156,4 +163,5 @@ return {
 	Spread = Spread,
 	Capture = Capture,
 	NoUpvalues = NoUpvalues,
+	Classes = Classes,
 }

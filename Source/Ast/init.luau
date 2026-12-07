@@ -128,11 +128,50 @@ const TypeIndexer = 72
 const TypePackExplicit = 73
 const TypePackVariadic = 74
 const TypePackGeneric = 75
+const StatClass = 76
+
+--// class declaration modifiers, see `Syntax`
+const DeclareNone = 0
+const DeclareLocal = 1
+const DeclareConst = 2
+const DeclareExport = 3
 
 const RecursionLimit = 1000
 const TypeLengthLimit = 1000
 const UnaryPriority = 8
 const OffsetLimit = 2 ^ 24
+-- from Parser.cpp:kMaxClassPrivateProperties
+const MaxClassPrivateMembers = 255
+
+-- from Parser.cpp:kAllowedMetamethods
+const AllowedMetamethods = {
+	__init = true,
+	__call = true,
+	__concat = true,
+	__unm = true,
+	__add = true,
+	__sub = true,
+	__mul = true,
+	__div = true,
+	__mod = true,
+	__pow = true,
+	__tostring = true,
+	__eq = true,
+	__lt = true,
+	__le = true,
+	__iter = true,
+	__len = true,
+	__idiv = true,
+}
+
+-- from Parser.cpp:kExplicitlyDisallowedMetamethods
+const DisallowedMetamethods = {
+	__index = true,
+	__newindex = true,
+	__mode = true,
+	__metatable = true,
+	__type = true,
+}
 
 const TokenNames = {
 	[0] = "<eof>",
@@ -229,7 +268,7 @@ type Mutual = {
 	If: () -> number,
 	BlockNoScope: () -> number,
 	Block: () -> number,
-	Parse: (Text: string) -> Syntax.Tree,
+	Parse: (Text: string, UserDefinedClasses: boolean?) -> Syntax.Tree,
 }
 
 type Attributes = { names: { [string]: boolean }, location: vector }
@@ -259,6 +298,9 @@ local AheadPayload = ""
 local Recursion = 0
 local TypeFunctionDepth = 0
 local HasModuleReturn = false
+--// upstream's `DebugLuauUserDefinedClasses`
+local Classes = false
+local InClassMethodBody = false
 local SuspectKind = 0
 local SuspectLine = 0
 local FunctionStack: { FunctionState } = {}
@@ -291,6 +333,9 @@ local LocalLocations: { vector } = {}
 local LocalAnnotations: { number } = {}
 local LocalDepths: { vector } = {}
 local LocalExported: { boolean } = {}
+local ClassRecords: { Syntax.ClassRecord } = {}
+local PrivateAccess: { [number]: boolean } = {}
+local TableCalls: { [number]: boolean } = {}
 
 const Parser: Mutual = {} :: Mutual
 
@@ -509,6 +554,26 @@ end
 
 const function IsContextualKeyword(Word: string): boolean
 	return Kind == Name and Payload == Word
+end
+
+--// a single leading underscore; `_` alone counts
+-- from Parser.cpp:isPrivateFieldName
+const function IsPrivateFieldName(Text: string): boolean
+	return string.byte(Text, 1) == 95 and string.byte(Text, 2) ~= 95
+end
+
+--// whether the current token starts a class declaration after `local`, `const` or `export`
+-- from Parser.cpp:atClassKeyword
+const function AtClassKeyword(): boolean
+	if Kind ~= Name then
+		return false
+	elseif Payload == "class" then
+		return Peek() == Name
+	elseif Payload == "open" then
+		return Peek() == Name and AheadPayload == "class"
+	end
+
+	return false
 end
 
 -- from Parser.cpp:blockFollow
@@ -1358,11 +1423,16 @@ const function ParseFunctionArgs(Function: number, FunctionEndLine: number, IsMe
 		RaiseAt(Locations[Function], `Expected '(', '\{' or <string> when parsing function call, got {DescribeCurrent()}`)
 	end
 
+	const TableCall = Classes and Kind == OpenBrace and not IsMethod
 	const Arguments, ArgumentsStop = ParseCallList()
 	const Location = Locations[Function]
 	const Call = Emit(vector.create(if IsMethod then ExprMethodCall else ExprCall, Function, Arguments), vector.create(Location.x, ArgumentsStop, Location.z))
 
 	table.insert(Calls, Call)
+
+	if TableCall then
+		TableCalls[Call] = true
+	end
 
 	return Call
 end
@@ -1391,6 +1461,10 @@ const function ParseMethodCall(ExprStart: number, ExprLine: number, Expression: 
 	const Method = Emit(vector.create(ExprIndexName, Expression, AddString(Index)), vector.create(ExprStart, IndexLocation.y, ExprLine))
 
 	Emit(IndexLocation, vector.zero)
+
+	if InClassMethodBody and IsPrivateFieldName(Index) then
+		PrivateAccess[Method] = true
+	end
 
 	if Kind == Less and Peek() == Less then
 		ParseTypeInstantiation()
@@ -1438,6 +1512,10 @@ const function ParsePrimaryExpr(): number
 
 			Expression = Emit(vector.create(ExprIndexName, Expression, AddString(Index)), vector.create(ExprStart, IndexLocation.y, ExprLine))
 			Emit(IndexLocation, vector.zero)
+
+			if InClassMethodBody and IsPrivateFieldName(Index) then
+				PrivateAccess[Expression] = true
+			end
 		elseif Kind == OpenBracket then
 			const Opening = CurrentMatch()
 
@@ -1825,12 +1903,16 @@ const function ParseTypeAlias(BeginStart: number, BeginLine: number, Exported: b
 
 		const FunctionName = ParseName("type function name")
 		const OldDepth = TypeFunctionDepth
+		const OldInClassMethodBody = InClassMethodBody
 
 		TypeFunctionDepth = #FunctionStack
+		--// private fields of enclosing classes are out of reach
+		InClassMethodBody = false
 
 		const Body = ParseFunctionBody(false, Opening, Keyword, FunctionName, nil, nil)
 
 		TypeFunctionDepth = OldDepth
+		InClassMethodBody = OldInClassMethodBody
 
 		return Emit(vector.create(StatTypeFunction, Body, if Exported then 1 else 0), vector.create(BeginStart, Locations[Body].y, BeginLine))
 	end
@@ -1906,11 +1988,234 @@ const function ParseFunctionStat(BeginStart: number, BeginLine: number, Found: A
 	return Emit(vector.create(StatFunction, Target, Body), vector.create(BeginStart, Locations[Body].y, BeginLine))
 end
 
+-- from Parser.cpp:getClassFieldNameError
+const function GetClassFieldNameError(Text: string, Private: boolean): string?
+	if Private then
+		if string.sub(Text, 1, 2) == "__" then
+			return "Private class properties cannot start with '__'"
+		elseif string.byte(Text, 1) ~= 95 then
+			return "Private class properties must begin with '_'"
+		end
+	elseif IsPrivateFieldName(Text) then
+		return "Public class properties cannot begin with '_'"
+	end
+
+	return nil
+end
+
+-- from Parser.cpp:parseClassRefExpr
+const function ParseClassReference(): number
+	const ReferenceStart = Start
+	const ReferenceLine = Line
+	const Reference = ParseNameExpr("class reference expression")
+
+	if Kind == Dot then
+		NextToken()
+
+		const Index, IndexLocation = ParseName("class reference expression")
+		const Result = Emit(vector.create(ExprIndexName, Reference, AddString(Index)), vector.create(ReferenceStart, IndexLocation.y, ReferenceLine))
+
+		Emit(IndexLocation, vector.zero)
+
+		if InClassMethodBody and IsPrivateFieldName(Index) then
+			PrivateAccess[Result] = true
+		end
+
+		return Result
+	elseif Kind == OpenBracket then
+		NextToken()
+
+		const Key = Parser.Expr(0)
+		const CloseStop = Stop
+
+		Expect(CloseBracket, "class reference expression")
+
+		return Emit(vector.create(ExprIndexExpr, Reference, Key), vector.create(ReferenceStart, CloseStop, ReferenceLine))
+	end
+
+	return Reference
+end
+
+--// the current token follows `class`
+-- from Parser.cpp:parseClassStat
+const function ParseClass(BeginStart: number, BeginLine: number, Modifier: number, Open: boolean): number
+	const ClassName, NameLocation = ParseName("class name")
+	local Super = 0
+
+	if IsContextualKeyword("extends") then
+		NextToken()
+
+		Super = ParseClassReference()
+	end
+
+	local NameExpr = 0
+	local NameLocal = 0
+
+	if Modifier == DeclareNone then
+		if const Binding = LocalMap[ClassName] then
+			const Depth = LocalDepths[Binding].x
+
+			if Depth < TypeFunctionDepth then
+				RaiseHere(`Type function cannot assign to outer local '{ClassName}'`)
+			end
+
+			NameExpr = Emit(vector.create(ExprLocal, Binding, if Depth ~= #FunctionStack - 1 then 1 else 0), NameLocation)
+		else
+			if ClassName == "getfenv" or ClassName == "setfenv" then
+				MentionsFenv = true
+			end
+
+			NameExpr = Emit(vector.create(ExprGlobal, AddString(ClassName), 0), NameLocation)
+		end
+
+		CheckAssignable(NameExpr)
+	else
+		NameLocal = NewLocal(ClassName, NameLocation, 0, Modifier ~= DeclareLocal)
+		PushLocal(NameLocal)
+	end
+
+	const Members: { Syntax.ClassMember } = {}
+	--// properties and methods share one namespace
+	const MemberNames: { [string]: boolean } = {}
+	local PrivateFieldCount = 0
+	local PrivateMethodCount = 0
+
+	while Kind ~= ReservedEnd and Kind ~= Eof do
+		local Qualified = false
+		local Private = false
+
+		if IsContextualKeyword("public") or IsContextualKeyword("private") then
+			Qualified = true
+			Private = Payload == "private"
+			NextToken()
+		end
+
+		if Qualified and Kind ~= ReservedFunction then
+			const PropertyName, PropertyLocation = ParseName("class property name")
+
+			if Kind == Colon then
+				NextToken()
+				Parser.Type()
+			end
+
+			if const Message = GetClassFieldNameError(PropertyName, Private) then
+				RaiseAt(PropertyLocation, Message)
+			end
+
+			if string.sub(PropertyName, 1, 2) == "__" then
+				RaiseAt(PropertyLocation, "Class properties cannot start with '__'")
+			end
+
+			if MemberNames[PropertyName] then
+				RaiseAt(PropertyLocation, `Duplicate class member '{PropertyName}'`)
+			end
+
+			MemberNames[PropertyName] = true
+
+			if Private then
+				PrivateFieldCount += 1
+			end
+
+			table.insert(Members, { name = PropertyName, location = PropertyLocation, private = Private, func = 0 })
+		elseif Kind == ReservedFunction then
+			const Opening = CurrentMatch()
+			const Keyword = CurrentLocation()
+
+			NextToken()
+
+			const MethodName, MethodLocation = ParseName("method name")
+			const OldInClassMethodBody = InClassMethodBody
+
+			InClassMethodBody = true
+
+			const Body = ParseFunctionBody(false, Opening, Keyword, MethodName, nil, nil)
+
+			InClassMethodBody = OldInClassMethodBody
+
+			const Arguments = FunctionRecords[Nodes[Body].z].args
+
+			if Lists[Arguments] > 0 then
+				const First = Lists[Arguments + 1]
+				const Annotation = LocalAnnotations[First]
+
+				if LocalNames[First] == "self" and Annotation ~= 0 then
+					RaiseAt(Locations[Annotation], "The 'self' parameter cannot have a type annotation")
+				end
+			end
+
+			if const Message = GetClassFieldNameError(MethodName, Private) then
+				RaiseAt(MethodLocation, Message)
+			end
+
+			if DisallowedMetamethods[MethodName] then
+				RaiseAt(MethodLocation, `Classes cannot define '{MethodName}' as a metamethod`)
+			elseif string.sub(MethodName, 1, 2) == "__" and not AllowedMetamethods[MethodName] then
+				RaiseAt(MethodLocation, `Cannot use '{MethodName}' as a method name: names starting with '__' are reserved`)
+			end
+
+			if MemberNames[MethodName] then
+				RaiseAt(MethodLocation, `Duplicate class member '{MethodName}'`)
+			end
+
+			MemberNames[MethodName] = true
+
+			if Private then
+				PrivateMethodCount += 1
+			end
+
+			table.insert(Members, { name = MethodName, location = MethodLocation, private = Private, func = Body })
+		else
+			RaiseHere("Only class properties and functions can be declared within a class")
+		end
+	end
+
+	if PrivateFieldCount > MaxClassPrivateMembers then
+		RaiseAt(NameLocation, `Exceeded the maximum of {MaxClassPrivateMembers} private fields in a class`)
+	end
+
+	if PrivateMethodCount > MaxClassPrivateMembers then
+		RaiseAt(NameLocation, `Exceeded the maximum of {MaxClassPrivateMembers} private methods in a class`)
+	end
+
+	const EndStop = Stop
+
+	Expect(ReservedEnd, "class")
+
+	table.insert(ClassRecords, {
+		modifier = Modifier,
+		open = Open,
+		nameExpr = NameExpr,
+		nameLocal = NameLocal,
+		name = ClassName,
+		nameLocation = NameLocation,
+		super = Super,
+		members = Members,
+	})
+
+	return Emit(vector.create(StatClass, #ClassRecords, 0), vector.create(BeginStart, EndStop, BeginLine))
+end
+
 --// the current token follows `local`, or `const` which the caller consumed
 -- from Parser.cpp:parseLocal
 const function ParseLocal(BeginStart: number, BeginLine: number, Found: Attributes?, IsConst: boolean): number
 	if not IsConst then
 		NextToken()
+	end
+
+	if Classes and AtClassKeyword() then
+		const Open = Payload == "open"
+
+		if Open then
+			NextToken()
+		end
+
+		NextToken()
+
+		if Found then
+			Raise(BeginStart, BeginLine, "Attributes are not supported on class declarations")
+		end
+
+		return ParseClass(BeginStart, BeginLine, if IsConst then DeclareConst else DeclareLocal, Open)
 	end
 
 	if Kind == ReservedFunction then
@@ -1981,6 +2286,7 @@ const function ParseExportValue(BeginStart: number, BeginLine: number, Found: At
 
 	local Statement = 0
 	const Exported: { number } = {}
+	const Expected = if Classes then "'export' must be followed by an identifier, 'function', or a class declaration" else "'export' must be followed by an identifier or 'function'"
 
 	if Kind == ReservedFunction then
 		Statement = ParseLocal(BeginStart, BeginLine, Found, true)
@@ -1991,7 +2297,9 @@ const function ParseExportValue(BeginStart: number, BeginLine: number, Found: At
 		table.insert(Exported, Binding)
 	elseif Kind == ReservedLocal then
 		if Peek() == ReservedFunction then
-			Raise(BeginStart, BeginLine, "'export' must be followed by an identifier or 'function'; try removing 'local'")
+			Raise(BeginStart, BeginLine, `{Expected}; try removing 'local'`)
+		elseif Classes and Peek() == Name and AheadPayload == "class" then
+			Raise(BeginStart, BeginLine, `{Expected}; try removing 'local'`)
 		end
 
 		Statement = ParseLocal(BeginStart, BeginLine, nil, false)
@@ -2004,8 +2312,10 @@ const function ParseExportValue(BeginStart: number, BeginLine: number, Found: At
 	elseif IsContextualKeyword("const") then
 		NextToken()
 
-		if Kind == ReservedFunction then
-			Raise(BeginStart, BeginLine, "'export' must be followed by an identifier or 'function'")
+		if Classes and AtClassKeyword() then
+			Raise(BeginStart, BeginLine, `{Expected}; try removing 'const'`)
+		elseif Kind == ReservedFunction then
+			Raise(BeginStart, BeginLine, if Classes then `{Expected}; try removing 'const'` else Expected)
 		end
 
 		Statement = ParseLocal(BeginStart, BeginLine, nil, true)
@@ -2015,8 +2325,19 @@ const function ParseExportValue(BeginStart: number, BeginLine: number, Found: At
 		for At = Bindings + 1, Bindings + Lists[Bindings] do
 			table.insert(Exported, Lists[At])
 		end
+	elseif Classes and AtClassKeyword() then
+		const Open = Payload == "open"
+
+		--// `open`, then `class`, which `AtClassKeyword` saw
+		if Open then
+			NextToken()
+		end
+
+		NextToken()
+		Statement = ParseClass(BeginStart, BeginLine, DeclareExport, Open)
+		table.insert(Exported, ClassRecords[Nodes[Statement].y].nameLocal)
 	else
-		Raise(BeginStart, BeginLine, "'export' must be followed by an identifier or 'function'")
+		Raise(BeginStart, BeginLine, Expected)
 	end
 
 	for _, Binding in Exported do
@@ -2120,7 +2441,7 @@ const function ParseExpressionStat(): number
 	if Word == "type" then
 		return ParseTypeAlias(WordStart, WordLine, false)
 	elseif Word == "export" then
-		if Kind == ReservedLocal or Kind == ReservedFunction or IsContextualKeyword("const") then
+		if Kind == ReservedLocal or Kind == ReservedFunction or IsContextualKeyword("const") or (Classes and (IsContextualKeyword("class") or IsContextualKeyword("open"))) then
 			return ParseExportValue(WordStart, WordLine, nil)
 		elseif IsContextualKeyword("type") then
 			NextToken()
@@ -2135,6 +2456,16 @@ const function ParseExpressionStat(): number
 		return Emit(vector.create(StatContinue, 0, 0), Location)
 	elseif Word == "const" then
 		return ParseLocal(WordStart, WordLine, nil, true)
+	elseif Classes and Word == "class" then
+		return ParseClass(WordStart, WordLine, DeclareNone, false)
+	elseif Classes and Word == "open" then
+		if not IsContextualKeyword("class") then
+			RaiseAt(Location, "Incomplete statement: expected a class definition after 'open'")
+		end
+
+		NextToken()
+
+		return ParseClass(WordStart, WordLine, DeclareNone, true)
 	end
 
 	return RaiseAt(Location, "Incomplete statement: expected assignment or a function call")
@@ -2877,8 +3208,9 @@ function Parser.Block(): number
 	return Result
 end
 
+--// `UserDefinedClasses` parses as upstream does with `DebugLuauUserDefinedClasses`
 -- from Parser.cpp:parse, parseChunk
-function Parser.Parse(Text: string): Syntax.Tree
+function Parser.Parse(Text: string, UserDefinedClasses: boolean?): Syntax.Tree
 	if #Text >= OffsetLimit then
 		error(`source of {#Text} bytes exceeds the supported {OffsetLimit - 1}`, 2)
 	end
@@ -2897,6 +3229,8 @@ function Parser.Parse(Text: string): Syntax.Tree
 	TypeFunctionDepth = 0
 	HasModuleReturn = false
 	HasExports = false
+	Classes = UserDefinedClasses == true
+	InClassMethodBody = false
 	SuspectKind = Eof
 	SuspectLine = 0
 	FunctionStack = { { vararg = true, loopDepth = 0 } }
@@ -2925,6 +3259,9 @@ function Parser.Parse(Text: string): Syntax.Tree
 	LocalAnnotations = {}
 	LocalDepths = {}
 	LocalExported = {}
+	ClassRecords = {}
+	PrivateAccess = {}
+	TableCalls = {}
 
 	NextToken()
 
@@ -2955,6 +3292,9 @@ function Parser.Parse(Text: string): Syntax.Tree
 		localExported = LocalExported,
 		functions = Functions,
 		calls = Calls,
+		classes = ClassRecords,
+		privateAccess = PrivateAccess,
+		tableCalls = TableCalls,
 		mentionsFenv = MentionsFenv,
 		lineStarts = Starts,
 		hotComments = Lexer.GetHotComments(),

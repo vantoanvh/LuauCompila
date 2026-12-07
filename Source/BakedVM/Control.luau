@@ -666,6 +666,98 @@ const function MakeJumpIfNotNil(Mode: number, A: number, OnNext: Handler, OnTarg
 	end, Link
 end
 
+-- If CONSTRUCT made an object in R(A), store it as the result of the CALL at R(CallA) with CallC - 1 results and jump past that CALL.
+const function MakeFinConstruct(Mode: number, A: number, CallA: number, CallC: number, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
+	local NextFn: Handler = OnNext
+	local TargetFn: Handler = OnTarget
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+		TargetFn = LinkedTarget
+	end
+
+	const SlotA = A + RegisterBase + 1
+	const SlotCallA = CallA + RegisterBase + 1
+
+	if Mode == 3 then --// both edges chained
+		return function(Stack: Registers): Handler?
+			if Type(Stack[SlotA]) ~= "userdata" then
+				return OnNext(Stack)
+			end
+
+			Stack[SlotCallA] = Stack[SlotA]
+
+			if CallC == 0 then
+				Stack[5] = SlotCallA
+			end
+
+			for Slot = SlotCallA + 1, SlotCallA + CallC - 2 do
+				Stack[Slot] = nil
+			end
+
+			return OnTarget(Stack)
+		end, Unlinked
+	end
+
+	if Mode == 2 then --// branch chained
+		return function(Stack: Registers): Handler?
+			if Type(Stack[SlotA]) ~= "userdata" then
+				return NextFn
+			end
+
+			Stack[SlotCallA] = Stack[SlotA]
+
+			if CallC == 0 then
+				Stack[5] = SlotCallA
+			end
+
+			for Slot = SlotCallA + 1, SlotCallA + CallC - 2 do
+				Stack[Slot] = nil
+			end
+
+			return OnTarget(Stack)
+		end, Link
+	end
+
+	if Mode == 1 then --// fallthrough chained
+		return function(Stack: Registers): Handler?
+			if Type(Stack[SlotA]) ~= "userdata" then
+				return OnNext(Stack)
+			end
+
+			Stack[SlotCallA] = Stack[SlotA]
+
+			if CallC == 0 then
+				Stack[5] = SlotCallA
+			end
+
+			for Slot = SlotCallA + 1, SlotCallA + CallC - 2 do
+				Stack[Slot] = nil
+			end
+
+			return TargetFn
+		end, Link
+	end
+
+	return function(Stack: Registers): Handler?
+		if Type(Stack[SlotA]) ~= "userdata" then
+			return NextFn
+		end
+
+		Stack[SlotCallA] = Stack[SlotA]
+
+		if CallC == 0 then
+			Stack[5] = SlotCallA
+		end
+
+		for Slot = SlotCallA + 1, SlotCallA + CallC - 2 do
+			Stack[Slot] = nil
+		end
+
+		return TargetFn
+	end, Link
+end
+
 local ForNPrepMaker: ((Mode: number, A: number, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
 
 const function LoadForNPrep(): (Mode: number, A: number, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
@@ -1015,6 +1107,7 @@ return {
 	MakeJumpIfNotK = MakeJumpIfNotK,
 	MakeJumpIfNil = MakeJumpIfNil,
 	MakeJumpIfNotNil = MakeJumpIfNotNil,
+	MakeFinConstruct = MakeFinConstruct,
 	MakeForNPrep = MakeForNPrep,
 	MakeForGPrep = MakeForGPrep,
 	MakeForGPrepN = MakeForGPrepN,

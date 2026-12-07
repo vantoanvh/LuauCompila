@@ -15,7 +15,7 @@ const CompileOrThrow = require("@self/Compiler")
 export type Options = CompileOrThrow.Options
 
 const function Compile(Source: string, Options: Options?): buffer
-	return CompileOrThrow(Parse(Source), Options)
+	return CompileOrThrow(Parse(Source, Options ~= nil and Options.userDefinedClasses), Options)
 end
 
 return Compile

@@ -1,0 +1,1 @@
+local class C private _x public function f(self) return self._x end end 

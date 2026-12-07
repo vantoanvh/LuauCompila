@@ -24,6 +24,7 @@ const Categories: { { Types.Case } } = {
 	require("@self/Metatables"),
 	require("@self/Coroutines"),
 	require("@self/Builtins"),
+	require("@self/Classes"),
 }
 
 const Cases: { Types.Case } = {}

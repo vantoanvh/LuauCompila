@@ -24,6 +24,7 @@ const Error = error
 const RegisterBase = Runtime.RegisterBase
 const Unlinked = Runtime.Unlinked
 const Spread = Runtime.Spread
+const Classes = Runtime.Classes
 
 type Registers = Runtime.Registers
 
@@ -61,7 +62,7 @@ const function MakeMethod0x0(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -75,7 +76,7 @@ const function MakeMethod0x0(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -116,7 +117,7 @@ const function MakeMethod0x1(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -130,7 +131,7 @@ const function MakeMethod0x1(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -180,7 +181,7 @@ const function MakeMethod0x2(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -194,7 +195,7 @@ const function MakeMethod0x2(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -244,7 +245,7 @@ const function MakeMethod0x3(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -258,7 +259,7 @@ const function MakeMethod0x3(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -299,7 +300,7 @@ const function MakeMethod0xMany(Mode: number, A: number, B: number, Method: any,
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -313,7 +314,7 @@ const function MakeMethod0xMany(Mode: number, A: number, B: number, Method: any,
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -354,7 +355,7 @@ const function MakeMethod1x0(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -368,7 +369,7 @@ const function MakeMethod1x0(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -409,7 +410,7 @@ const function MakeMethod1x1(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -423,7 +424,7 @@ const function MakeMethod1x1(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -473,7 +474,7 @@ const function MakeMethod1x2(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -487,7 +488,7 @@ const function MakeMethod1x2(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -537,7 +538,7 @@ const function MakeMethod1x3(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -551,7 +552,7 @@ const function MakeMethod1x3(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -592,7 +593,7 @@ const function MakeMethod1xMany(Mode: number, A: number, B: number, Method: any,
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -606,7 +607,7 @@ const function MakeMethod1xMany(Mode: number, A: number, B: number, Method: any,
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -647,7 +648,7 @@ const function MakeMethod2x0(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -661,7 +662,7 @@ const function MakeMethod2x0(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -702,7 +703,7 @@ const function MakeMethod2x1(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -716,7 +717,7 @@ const function MakeMethod2x1(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -766,7 +767,7 @@ const function MakeMethod2x2(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -780,7 +781,7 @@ const function MakeMethod2x2(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -830,7 +831,7 @@ const function MakeMethod2x3(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -844,7 +845,7 @@ const function MakeMethod2x3(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -885,7 +886,7 @@ const function MakeMethod2xMany(Mode: number, A: number, B: number, Method: any,
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -899,7 +900,7 @@ const function MakeMethod2xMany(Mode: number, A: number, B: number, Method: any,
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -940,7 +941,7 @@ const function MakeMethod3x0(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -954,7 +955,7 @@ const function MakeMethod3x0(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -995,7 +996,7 @@ const function MakeMethod3x1(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1009,7 +1010,7 @@ const function MakeMethod3x1(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -1059,7 +1060,7 @@ const function MakeMethod3x2(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1073,7 +1074,7 @@ const function MakeMethod3x2(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -1123,7 +1124,7 @@ const function MakeMethod3x3(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1137,7 +1138,7 @@ const function MakeMethod3x3(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -1178,7 +1179,7 @@ const function MakeMethod3xMany(Mode: number, A: number, B: number, Method: any,
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1192,7 +1193,7 @@ const function MakeMethod3xMany(Mode: number, A: number, B: number, Method: any,
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -1233,7 +1234,7 @@ const function MakeMethod4x0(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1247,7 +1248,7 @@ const function MakeMethod4x0(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -1288,7 +1289,7 @@ const function MakeMethod4x1(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1302,7 +1303,7 @@ const function MakeMethod4x1(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -1352,7 +1353,7 @@ const function MakeMethod4x2(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1366,7 +1367,7 @@ const function MakeMethod4x2(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -1416,7 +1417,7 @@ const function MakeMethod4x3(Mode: number, A: number, B: number, Method: any, On
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1430,7 +1431,7 @@ const function MakeMethod4x3(Mode: number, A: number, B: number, Method: any, On
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -1471,7 +1472,7 @@ const function MakeMethod4xMany(Mode: number, A: number, B: number, Method: any,
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1485,7 +1486,7 @@ const function MakeMethod4xMany(Mode: number, A: number, B: number, Method: any,
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 

@@ -75,6 +75,7 @@ const Stop = Runtime.Stop
 const Latch = Runtime.Latch
 const MakeLoopExit = Runtime.MakeLoopExit
 const Unlinked = Runtime.Unlinked
+const Classes = Runtime.Classes
 
 type Store = Runtime.Store
 
@@ -92,6 +93,8 @@ type Cached = Runtime.Cached
 
 type Proto = Runtime.Proto
 
+type Class = Runtime.Class
+
 -- NAMECALL + CALL pairs are fused when the call passes at most this many arguments after the object.
 const MaxMethodArgs = 4
 
@@ -104,6 +107,7 @@ type Raw = {
 	Constants: { any },
 	ConstantKinds: { number },
 	Protos: { number },
+	Shapes: { number },
 }
 
 type BackEdge = {
@@ -127,7 +131,7 @@ const HasAux: { [number]: boolean } = {
 	[7] = true, [8] = true, [12] = true, [15] = true, [16] = true, [20] = true, [27] = true, [28] = true, [29] = true,
 	[30] = true, [31] = true, [32] = true, [53] = true, [55] = true, [58] = true, [60] = true, [66] = true, [74] = true,
 	[75] = true, [77] = true, [78] = true, [79] = true, [80] = true, [83] = true, [84] = true, [85] = true, [86] = true,
-	[87] = true, [88] = true, [90] = true, [91] = true,
+	[87] = true, [88] = true, [90] = true, [91] = true, [93] = true, [94] = true,
 }
 
 -- Bytecode opcodes that decode to nothing: NOP, BREAK, FASTCALL3, PREPVARARGS, FASTCALL, COVERAGE, CAPTURE, FASTCALL1/2/2K, FASTPCALL.
@@ -8387,9 +8391,7 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 
 	if LuauVersion == 0 then
 		Error(BufferReadString(Stream, 1, BufferLen(Stream) - 1), 0)
-	elseif LuauVersion == 100 then
-		Error("bytecode version 100 is unsupported", 0)
-	elseif LuauVersion < 3 or LuauVersion > 14 then
+	elseif (LuauVersion < 3 or LuauVersion > 14) and LuauVersion ~= 100 then
 		Error("the version of the provided bytecode is unsupported", 0)
 	elseif LuauVersion >= 4 then
 		TypesVersion = ReadByte()
@@ -8446,6 +8448,7 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 		const ConstantCount = ReadVarInt()
 		const Constants: { any } = TableCreate(ConstantCount)
 		const ConstantKinds: { number } = {}
+		const ClassConstants: { number } = {}
 
 		for Index = 1, ConstantCount do
 			const Kind = ReadByte()
@@ -8493,13 +8496,25 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 
 				Constant = Pairs
 			elseif Kind == 10 then --// Class shape
-				ReadVarInt()
+				const Name = ReadVarInt()
+				const PrivateFieldCount = ReadByte()
+				const PrivateMethodCount = ReadByte()
+				const PropertyCount = ReadVarInt()
+				const MethodCount = ReadVarInt()
+				const Properties: { number } = {}
+				const Methods: { number } = {}
 
-				const MemberCount = ReadVarInt() + ReadVarInt()
-
-				for _ = 1, MemberCount do
-					ReadVarInt()
+				for Member = 1, PropertyCount - PrivateFieldCount do
+					Properties[Member] = ReadVarInt()
 				end
+
+				for Member = 1, MethodCount - PrivateMethodCount do
+					Methods[Member] = ReadVarInt()
+				end
+
+				--// member names may be later constants, so the class is made once every constant is read
+				Constant = { Name, PrivateFieldCount, Properties, PrivateMethodCount, Methods }
+				TableInsert(ClassConstants, Index)
 			elseif Kind == 11 then --// Double-precision vector
 				const X = ReadDouble()
 				const Y = ReadDouble()
@@ -8512,6 +8527,22 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 			end
 
 			Constants[Index] = Constant
+		end
+
+		for _, Index in ClassConstants do
+			const Shape = Constants[Index]
+			const Properties: { string } = {}
+			const Methods: { string } = {}
+
+			for Member, Constant in Shape[3] do
+				Properties[Member] = Constants[Constant + 1]
+			end
+
+			for Member, Constant in Shape[5] do
+				Methods[Member] = Constants[Constant + 1]
+			end
+
+			Constants[Index] = Classes.New(Constants[Shape[1] + 1], Properties, Shape[2], Methods, Shape[4])
 		end
 
 		const ProtoCount = ReadVarInt()
@@ -8544,10 +8575,15 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 			end
 		end
 
+		--// feedback slots: a call target names an instruction offset, a CONSTRUCT site the table constant it duplicates
+		const Shapes: { number } = {}
+
 		if LuauVersion >= 11 then
-			for _ = 1, ReadVarInt() do
-				ReadByte() --// slot type
-				ReadVarInt() --// instruction offset
+			for Slot = 1, ReadVarInt() do
+				const SlotKind = ReadByte()
+				const Operand = ReadVarInt()
+
+				Shapes[Slot] = if SlotKind == 1 then Operand + 1 else 0
 			end
 		end
 
@@ -8564,6 +8600,7 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 			Constants = Constants,
 			ConstantKinds = ConstantKinds,
 			Protos = Protos,
+			Shapes = Shapes,
 		}
 	end
 
@@ -8639,6 +8676,8 @@ const function Decode(Raw: Raw, Proto: Proto, RawList: { Raw }, ProtoList: { Pro
 			Primary[Index] = Jump
 		elseif Branches[Opcode] then
 			Secondary[Index] = Jump
+		elseif Opcode == 92 then -- FINCONSTRUCT; its branch skips the CALL C words ahead
+			Secondary[Index] = Ordinal[Start + 2 + Bit32RShift(Value, 24)]
 		elseif Opcode == 3 and Bit32RShift(Value, 24) ~= 0 then -- LOADB with skip
 			Primary[Index] = Ordinal[Start + 1 + Bit32RShift(Value, 24)]
 		elseif Opcode == 22 then -- RETURN
@@ -9153,8 +9192,44 @@ const function Decode(Raw: Raw, Proto: Proto, RawList: { Raw }, ProtoList: { Pro
 			Made, Link = Arithmetic.MakeIDiv(Mode, A, B, C, OnNext, OnTarget)
 		elseif Opcode == 82 then -- IDIVK
 			Made, Link = Arithmetic.MakeIDivK(Mode, A, B, Constants[C + 1], OnNext, OnTarget)
-		elseif Opcode == 86 then -- NEWCLASSMEMBER
+		elseif Opcode == 86 and B == 0 then -- NEWCLASSMEMBER, public
 			Made, Link = Tables.MakeNewClassMember(Mode, A, C, Constants[Aux + 1], OnNext, OnTarget)
+		elseif Opcode == 86 then -- NEWCLASSMEMBER, private
+			Made, Link = Tables.MakeNewPrivateMember(Mode, A, C, Bit32BAnd(Aux, 0xFF), OnNext, OnTarget)
+		elseif Opcode == 90 then -- NEWCLASS
+			Made, Link = Tables.MakeNewClass(Mode, A, B, Constants[Aux + 1], Bit32BTest(C, 1), B ~= 0xFF, OnNext, OnTarget)
+		elseif Opcode == 91 then -- CONSTRUCT
+			const ShapeConstant = Raw.Shapes[Aux + 1]
+			const Template: Store = {}
+			const Keys: { any } = {}
+
+			if Raw.ConstantKinds[ShapeConstant] == 8 then
+				const Pairs = Constants[ShapeConstant]
+
+				for Pair = 1, #Pairs, 2 do
+					const Key = Constants[Pairs[Pair] + 1]
+
+					TableInsert(Keys, Key)
+
+					if Pairs[Pair + 1] >= 0 then
+						Template[Key] = Constants[Pairs[Pair + 1] + 1]
+					end
+				end
+			else
+				for _, Key in Constants[ShapeConstant] do
+					TableInsert(Keys, Constants[Key + 1])
+				end
+			end
+
+			Made, Link = Tables.MakeConstruct(Mode, A, B, { Template = Template, Keys = Keys, Class = nil, Match = false }, Template, OnNext, OnTarget)
+		elseif Opcode == 92 then -- FINCONSTRUCT
+			const Call = Words[Start + 1 + C]
+
+			Made, Link = Control.MakeFinConstruct(Mode, A, Bit32BAnd(Bit32RShift(Call, 8), 0xFF), Bit32RShift(Call, 24), OnNext, OnTarget)
+		elseif Opcode == 93 then -- GETPRIVATEFIELD
+			Made, Link = Tables.MakeGetPrivateField(Mode, A, B, C, Proto.Cells[C + 1] == true, Bit32BAnd(Aux, 0xFF), Bit32BTest(Aux, 0x100), Bit32BTest(Aux, 0x200), OnNext, OnTarget)
+		elseif Opcode == 94 then -- SETPRIVATEFIELD
+			Made, Link = Tables.MakeSetPrivateField(Mode, A, B, C, Proto.Cells[C + 1] == true, Bit32BAnd(Aux, 0xFF), OnNext, OnTarget)
 		else
 			Made, Link = Frames.MakeUnsupported(Mode, Opcode)
 		end
@@ -9289,4 +9364,5 @@ end
 return {
 	NewSettings = NewSettings,
 	Load = Load,
+	ClassLibrary = Classes.Library,
 }

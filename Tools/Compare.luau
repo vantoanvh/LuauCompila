@@ -3,12 +3,13 @@
 
 --[[
 	Compares the port against the pinned reference compiler over the corpus:
-	`lute run Tools/Compare.luau [path-filter] [--parse] [--option ARG]... [--reports N] [--workers N]`
+	`lute run Tools/Compare.luau [path-filter] [--parse] [--classes] [--option ARG]... [--reports N] [--workers N]`
 	from the repository root.
 
 	The default mode compares `Compile` under every option set: bytecode bytes, or the thrown error.
 	Each `--option` (such as `-O0`) keeps only the option sets that include it.
 	`--parse` compares only syntax errors: the parser must throw the reference's first one, or nothing.
+	`--classes` enables user-defined classes on both sides.
 
 	Paradigm
 		The coordinator spawns one worker process per shard (`--shard I N`); a worker takes every Nth script,
@@ -36,6 +37,7 @@ const RerunLimit = 200
 type Output = { stdout: string, stderr: string }
 
 local ParseOnly = false
+local Classes = false
 local Filter: string? = nil
 local Workers = math.max(#System.cpus() - 2, 1)
 local ReportLimit = 20
@@ -50,6 +52,9 @@ do
 
 		if Argument == "--parse" then
 			ParseOnly = true
+			Index += 1
+		elseif Argument == "--classes" then
+			Classes = true
 			Index += 1
 		elseif Argument == "--option" then
 			table.insert(Required, Process.args[Index + 1])
@@ -73,7 +78,7 @@ end
 
 const Settings: { Corpus.Setting } = {}
 
-for _, Setting in Corpus.GetSettings() do
+for _, Setting in Corpus.GetSettings(Classes) do
 	local Kept = true
 
 	for _, Argument in Required do
@@ -127,8 +132,8 @@ end
 --// returns a failure report, or nil when the parser agrees with the reference
 const function CompareParse(Path: string): string?
 	const Source = Corpus.ReadScript(Path)
-	const Reference = RunReference(Path, Corpus.ReadFile(Path), { "--only-parse" })
-	const Succeeded, Thrown = pcall(Parse, Source)
+	const Reference = RunReference(Path, Corpus.ReadFile(Path), if Classes then { "--only-parse", Corpus.ClassesFlag } else { "--only-parse" })
+	const Succeeded, Thrown = pcall(Parse, Source, Classes)
 	const Expected = if Reference.Succeeded then "no error" else Reference.Output
 	const Actual = if Succeeded then "no error" else tostring(Thrown)
 
@@ -139,10 +144,13 @@ const function CompareParse(Path: string): string?
 	return `FAIL {Path}\n  expected: {Expected}\n  actual:   {Actual}`
 end
 
---// upstream orders the assignments of several exported functions by memory address, so its output
---// differs between runs; any output it produces counts
+--// upstream orders the assignments of several exported functions, or classes, by memory address, so its
+--// output differs between runs; any output it produces counts
 const function MatchesAnotherRun(Path: string, Contents: string, Arguments: { string }, Actual: string): boolean
-	if select(2, string.gsub(Contents, "export%s+function", "")) < 2 then
+	const Functions = select(2, string.gsub(Contents, "export%s+function", ""))
+	const ClassCount = select(2, string.gsub(Contents, "export%s+class", "")) + select(2, string.gsub(Contents, "export%s+open%s+class", ""))
+
+	if Functions < 2 and ClassCount < 2 then
 		return false
 	end
 
@@ -218,6 +226,10 @@ else
 
 			if ParseOnly then
 				table.insert(Arguments, "--parse")
+			end
+
+			if Classes then
+				table.insert(Arguments, "--classes")
 			end
 
 			for _, Argument in Required do

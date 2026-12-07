@@ -86,6 +86,10 @@ const Scripts = {
 	TooManyLocals = `{Numbered(201, "local a# = #", "\n")}\n`,
 	TooManyRegisters = `print({Numbered(260, "a#", ", ")})\n`,
 	TooManyUpvalues = `{Numbered(150, "local a# = #", "\n")}\nreturn function()\n{Numbered(150, "local b# = #", "\n")}\nreturn function()\nreturn {Numbered(150, "a# + b#", " + ")}\nend\nend\n`,
+	TooManyCaptures = `{Numbered(200, "local a# = \{}", "\n")}\nfunction f()\nreturn {Numbered(200, "a#", ", ")}\nend\n`,
+	ClassTooManyPrivateFields = `local class A\n{Numbered(256, "\tprivate _f#", "\n")}\nend\n`,
+	ClassTooManyPrivateMethods = `local class A\n{Numbered(256, "\tprivate function _m#(self) end", "\n")}\nend\n`,
+	ClassTooDeep = `{string.rep("local class C\nfunction m(self)\n", 257)}return 1\n{string.rep("end\nend\n", 257)}`,
 }
 
 return Scripts :: { [string]: string }

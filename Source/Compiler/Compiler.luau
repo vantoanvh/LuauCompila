@@ -14,17 +14,21 @@
 		resets all of it, so a failed compilation leaves nothing behind.
 
 	Design Notes
-		Ports upstream's `Compiler` struct with every `Luau*` flag on. Debug remarks, coverage and classes are left out.
+		Ports upstream's `Compiler` struct with every `Luau*` flag on. Debug remarks and coverage are left out.
+		The `userDefinedClasses` option compiles as upstream does with `DebugLuauUserDefinedClasses`.
 		An l-value travels as five values (kind, register, index, name, location) instead of a struct.
 		Nodes, lists and locals are ids into the flat tree, see `Syntax`; 0 is none.
 		Statement and function compilers, and the functions that close a recursion cycle, live on `Compiler`: a chunk
 		holds at most 200 locals.
-		L-value kinds: Local 0, Upvalue 1, Global 2, IndexName 3, IndexNumber 4, IndexExpr 5.
+		L-value kinds: Local 0, Upvalue 1, Global 2, IndexName 3, IndexNumber 4, IndexExpr 5, PrivateField 6.
 		Return kinds: None 0, Expression 1, Parameter 2, Local 3, Unknown 4.
+		A function that reaches a private class field captures its enclosing classes as its first upvalues, which
+		are 0 in its upvalue list.
 ]]
 
 const Builder = require("./BytecodeBuilder")
 const Builtins = require("./Builtins")
+const ClassScopes = require("./ClassScopes")
 const ConstantFolding = require("./ConstantFolding")
 const Constants = require("./Constants")
 const CostModel = require("./CostModel")
@@ -113,8 +117,14 @@ const LopJumpXEqKN = 79
 const LopJumpXEqKS = 80
 const LopIDiv = 81
 const LopIDivK = 82
+const LopNewClassMember = 86
 const LopCallFB = 87
 const LopFastPCall = 89
+const LopNewClass = 90
+const LopConstruct = 91
+const LopFinConstruct = 92
+const LopGetPrivateField = 93
+const LopSetPrivateField = 94
 
 --// values of `LuauProtoFlag`
 const ProtoNativeModule = 1
@@ -133,6 +143,10 @@ const TypeAny = 15
 const CaptureVal = 0
 const CaptureRef = 1
 const CaptureUpval = 2
+
+--// values of `LuauClassMemberVisibility`
+const ClassMemberPublic = 0
+const ClassMemberPrivate = 1
 
 --// values of `LuauBuiltinFunction` and `BuiltinInfo::Flags`
 const BuiltinBit32Extract = 34
@@ -209,9 +223,14 @@ const StatLocalFunction = 51
 const StatTypeAlias = 52
 const FirstCompound = 54
 const TypeReference = 62
+const StatClass = 76
 const ExprUnaryNot = FirstUnary + UnaryNot
 const ExprBinaryConcat = FirstBinary + BinaryConcat
 const ExprBinaryAnd = FirstBinary + BinaryAnd
+
+--// class declaration modifiers, see `Syntax`
+const DeclareNone = 0
+const DeclareExport = 3
 
 const LValueLocal = 0
 const LValueUpvalue = 1
@@ -219,6 +238,7 @@ const LValueGlobal = 2
 const LValueIndexName = 3
 const LValueIndexNumber = 4
 const LValueIndexExpr = 5
+const LValuePrivateField = 6
 
 const ReturnNone = 0
 const ReturnExpression = 1
@@ -244,6 +264,8 @@ export type Options = {
 	vectorLib: string?,
 	vectorCtor: string?,
 	vectorType: string?,
+	--// upstream's `DebugLuauUserDefinedClasses`
+	userDefinedClasses: boolean?,
 }
 
 type Constant = Constants.Constant
@@ -313,6 +335,10 @@ type Mutual = {
 	CompileStatLocalFunction: (Stat: number) -> (),
 	CompileExportTable: () -> (),
 	CompileFunction: (Func: number, InitialFlags: number) -> (number, number),
+	ComputePrivateFieldInfo: (Name: string, Location: vector) -> (number, number),
+	CompilePrivateFieldAccess: (Expr: number, Target: number, Source: number, Namecall: boolean) -> (),
+	CompileClassObject: (Stat: number, Dest: number) -> (),
+	CompileClassDeclaration: (Stat: number) -> (),
 }
 
 local OptimizationLevel = 1
@@ -431,6 +457,22 @@ local ExportedTableCid = -1
 local HasExports = false
 local HasTypeExports = false
 local HasModuleReturn = false
+
+--// one table, since the chunk's locals are at their limit
+-- from Compiler.cpp:Compiler
+const ClassState = {
+	--// upstream's `DebugLuauUserDefinedClasses`
+	userDefinedClasses = false,
+	--// by function node id: the class records around a function that reaches private fields, outermost first
+	enclosingClasses = {} :: { [number]: { number } },
+	--// by class record: the aux bits of each private member, see `ClassScopes`
+	classPrivateFieldOffsets = {} :: { [number]: { [string]: number } },
+	--// `enclosingClasses` of the function being compiled, or of the function inlined there
+	currClasses = nil :: { number }?,
+	--// exported class locals in declaration order, and their registers
+	exportedClasses = {} :: { number },
+	exportedClassRegs = {} :: { [number]: number },
+}
 
 const Compiler: Mutual = {} :: Mutual
 
@@ -1046,6 +1088,10 @@ const function GetFunctionExpr(Id: number): number
 
 		return GetFunctionExpr(Init)
 	elseif Kind == ExprIndexName then
+		if Tree.privateAccess[Id] then
+			return 0
+		end
+
 		const Value = TryIndexConstantTable(Data)
 
 		return if Value ~= 0 then GetFunctionExpr(Value) else 0
@@ -1100,6 +1146,11 @@ const function ShouldShareClosure(Func: number): boolean
 	const Info = Functions[Func]
 
 	if Info == nil then
+		return false
+	end
+
+	--// the classes are captured by value
+	if ClassState.enclosingClasses[Func] then
 		return false
 	end
 
@@ -1248,8 +1299,9 @@ const function PushCapture(Kind: number, Data: number)
 	CaptureData[CaptureCount] = Data
 end
 
+--// `ClassReg` holds the class a method is compiled for
 -- from Compiler.cpp:compileExprFunction
-const function CompileExprFunction(Expr: number, Target: number)
+const function CompileExprFunction(Expr: number, Target: number, ClassReg: number?)
 	const OldTop = RegTop
 	const Info = Functions[Expr]
 	const Pid = Builder.AddChildFunction(Info.id)
@@ -1260,7 +1312,28 @@ const function CompileExprFunction(Expr: number, Target: number)
 
 	CaptureCount = 0
 
-	for _, Upvalue in Info.upvals do
+	const Upvalues = Info.upvals
+	local FirstUpvalue = 1
+
+	--// each class keeps the upvalue index of its nesting level
+	if const Classes = ClassState.enclosingClasses[Expr] then
+		const ClassCount = #Classes
+
+		for Index = 0, ClassCount - 2 do
+			PushCapture(CaptureUpval, Index)
+		end
+
+		if ClassReg then
+			PushCapture(CaptureVal, ClassReg)
+		else
+			PushCapture(CaptureUpval, ClassCount - 1)
+		end
+
+		FirstUpvalue = ClassCount + 1
+	end
+
+	for Index = FirstUpvalue, #Upvalues do
+		const Upvalue = Upvalues[Index]
 		const Reg = GetLocalReg(Upvalue)
 
 		if Reg >= 0 then
@@ -1277,6 +1350,10 @@ const function CompileExprFunction(Expr: number, Target: number)
 				PushCapture(CaptureUpval, GetUpval(Upvalue))
 			end
 		end
+	end
+
+	if ClassState.userDefinedClasses and CaptureCount >= MaxUpvalueCount then
+		RaiseAt(Locations[Expr], `Out of upvalue registers when trying to allocate {Records[Nodes[Expr].z].debugname or "(null)"}: exceeded limit {MaxUpvalueCount}`)
 	end
 
 	local Shared = -1
@@ -2017,7 +2094,7 @@ const function CompileLValue(Node: number): (number, number, number, string, vec
 	elseif Kind == ExprGlobal then
 		return LValueGlobal, 0, 0, Strings[Data.y], Location
 	elseif Kind == ExprIndexName then
-		return LValueIndexName, CompileExprAuto(Data.y), 0, Strings[Data.z], Location
+		return if Tree.privateAccess[Node] then LValuePrivateField else LValueIndexName, CompileExprAuto(Data.y), 0, Strings[Data.z], Location
 	end
 
 	return CompileLValueIndex(CompileExprAuto(Data.y), Data.z)
@@ -2072,6 +2149,15 @@ const function CompileLValueUse(Kind: number, Reg: number, Index: number, Name: 
 				HintTemporaryExprRegType(Target.y, Reg, TypeTable, 1)
 			end
 		end
+	elseif Kind == LValuePrivateField then
+		const Bits, Level = Compiler.ComputePrivateFieldInfo(Name, Location)
+
+		if Bits >= 256 and Set then
+			RaiseAt(Location, "Attempt to assign static field of a class")
+		end
+
+		Builder.EmitABC(if Set then LopSetPrivateField else LopGetPrivateField, Source, Reg, Level)
+		Builder.EmitAux(Bits % 256)
 	else
 		Builder.EmitABC(if Set then LopSetTable else LopGetTable, Source, Reg, Index)
 
@@ -2091,8 +2177,9 @@ const function CompileAssign(Kind: number, Reg: number, Index: number, Name: str
 	CompileLValueUse(Kind, Reg, Index, Name, Location, Source, true, TargetExpr)
 end
 
+--// `ConstructReg` holds the class a template table constructs an object of
 -- from Compiler.cpp:compileExprTable
-const function CompileExprTable(Expr: number, Target: number, TargetTemp: boolean)
+const function CompileExprTable(Expr: number, Target: number, TargetTemp: boolean, ConstructReg: number?)
 	const Items = Nodes[Expr].y
 	const ItemsEnd = Items + Lists[Items]
 
@@ -2193,7 +2280,13 @@ const function CompileExprTable(Expr: number, Target: number, TargetTemp: boolea
 			RaiseAt(Locations[Expr], ConstantLimitMessage)
 		end
 
-		if Tid < 32768 then
+		if ConstructReg then
+			const FeedbackSlot = Builder.AddConstructSlot(Tid)
+
+			Builder.EmitABC(LopConstruct, Reg, ConstructReg, 0)
+			Builder.EmitAux(FeedbackSlot)
+			LastKeyValues = LastValues
+		elseif Tid < 32768 then
 			Builder.EmitAD(LopDupTable, Reg, Tid)
 			LastKeyValues = LastValues
 		else
@@ -2298,6 +2391,10 @@ const function CompileExprIndexName(Expr: number, Target: number, TargetTemp: bo
 		const RootName = Strings[Nodes[ImportRoot].y]
 
 		if CanImportChain(RootName) then
+			if Tree.privateAccess[Expr] or (InnerData.x == ExprIndexName and Tree.privateAccess[Inner]) then
+				RaiseAt(Locations[Expr], "Attempt to access private field of a global")
+			end
+
 			const Id0 = Builder.AddConstantString(RootName)
 			const Id1 = Builder.AddConstantString(Strings[Import1])
 			const Id2 = if Import2 ~= 0 then Builder.AddConstantString(Strings[Import2]) else -1
@@ -2329,6 +2426,13 @@ const function CompileExprIndexName(Expr: number, Target: number, TargetTemp: bo
 
 	--// the slot after an `ExprIndexName` holds the location of its index
 	SetDebugLine(Nodes[Expr + 1])
+
+	if Tree.privateAccess[Expr] then
+		Compiler.CompilePrivateFieldAccess(Expr, Target, Reg, false)
+		RegTop = OldTop
+
+		return
+	end
 
 	const Name = Strings[Data.z]
 	const Cid = Builder.AddConstantString(Name)
@@ -2753,7 +2857,12 @@ const function CompileInlinedCall(Expr: number, Func: number, OriginalTarget: nu
 
 	const Statements = Nodes[Body].y
 	const ReturnJumps = Frame.returnJumps
+	const CallerClasses = ClassState.currClasses
 	local TerminatesEarly = false
+
+	if const CalleeClasses = ClassState.enclosingClasses[Func] then
+		ClassState.currClasses = CalleeClasses
+	end
 
 	for At = Statements + 1, Statements + Lists[Statements] do
 		const Statement = Lists[At]
@@ -2772,6 +2881,8 @@ const function CompileInlinedCall(Expr: number, Func: number, OriginalTarget: nu
 			break
 		end
 	end
+
+	ClassState.currClasses = CallerClasses
 
 	if not TerminatesEarly then
 		for Index = 0, TargetCount - 1 do
@@ -2829,6 +2940,21 @@ const function TryCompileInlinedCall(Expr: number, Func: number, Target: number,
 	for _, Frame in InlineFrames do
 		if Frame.func == Func then
 			return false
+		end
+	end
+
+	--// the inlined body reads class objects from the caller's class upvalues, which agree only for a prefix
+	if const CalleeClasses = ClassState.enclosingClasses[Func] then
+		const CallerClasses = ClassState.currClasses
+
+		if CallerClasses == nil or #CalleeClasses > #CallerClasses then
+			return false
+		end
+
+		for Index, Class in CalleeClasses do
+			if CallerClasses[Index] ~= Class then
+				return false
+			end
 		end
 	end
 
@@ -3083,6 +3209,12 @@ const function ResetState(Source: Syntax.Tree)
 	HasExports = false
 	HasTypeExports = false
 	HasModuleReturn = false
+
+	ClassState.enclosingClasses = {}
+	ClassState.classPrivateFieldOffsets = {}
+	ClassState.currClasses = nil
+	ClassState.exportedClasses = {}
+	ClassState.exportedClassRegs = {}
 end
 
 -- from Compiler.cpp:compileOrThrow, setCompileOptionsForNativeCompilation
@@ -3093,6 +3225,7 @@ const function CompileOrThrow(Source: Syntax.Tree, Given: Options?): buffer
 	local GivenVectorLib: string? = nil
 	local GivenVectorCtor: string? = nil
 	local VectorType: string? = nil
+	local Classes = false
 
 	if Given then
 		Optimization = Given.optimizationLevel or 1
@@ -3101,6 +3234,7 @@ const function CompileOrThrow(Source: Syntax.Tree, Given: Options?): buffer
 		GivenVectorLib = Given.vectorLib
 		GivenVectorCtor = Given.vectorCtor
 		VectorType = Given.vectorType
+		Classes = Given.userDefinedClasses == true
 	end
 
 	local MainFlags = 0
@@ -3135,6 +3269,7 @@ const function CompileOrThrow(Source: Syntax.Tree, Given: Options?): buffer
 	TypeInfoLevel = TypeInfo
 	VectorLib = GivenVectorLib
 	VectorCtor = GivenVectorCtor
+	ClassState.userDefinedClasses = Classes
 
 	Globals["_G"] = GlobalMutable
 
@@ -3174,8 +3309,16 @@ const function CompileOrThrow(Source: Syntax.Tree, Given: Options?): buffer
 		Types(Source, FunctionTypes, LocalTypes, ExprTypes, Root, VectorType, BuiltinCalls, Globals)
 	end
 
+	if ClassState.userDefinedClasses then
+		ClassScopes(Source, ClassState.enclosingClasses, ClassState.classPrivateFieldOffsets)
+	end
+
 	for _, Func in Source.functions do
+		ClassState.currClasses = ClassState.enclosingClasses[Func]
+
 		const ProtoFlags = select(2, Compiler.CompileFunction(Func, 0))
+
+		ClassState.currClasses = nil
 
 		if bit32.btest(ProtoFlags, ProtoNativeFunction) and not bit32.btest(MainFlags, ProtoNativeModule) then
 			MainFlags = bit32.bor(MainFlags, ProtoNativeFunction)
@@ -3186,7 +3329,7 @@ const function CompileOrThrow(Source: Syntax.Tree, Given: Options?): buffer
 
 	Builder.SetMainFunction(MainId)
 
-	return Builder.Finalize()
+	return Builder.Finalize(ClassState.userDefinedClasses)
 end
 
 -- from Compiler.cpp:compileInlineReturn
@@ -3589,6 +3732,12 @@ function Compiler.ValidateContinueUntil(Continue: number, Condition: number, Bod
 			end
 		elseif Kind == StatLocalFunction then
 			UndefinedCandidates[Data.y] = true
+		elseif Kind == StatClass then
+			const Class = Tree.classes[Data.y]
+
+			if Class.modifier ~= DeclareNone then
+				UndefinedCandidates[Class.nameLocal] = true
+			end
 		end
 	end
 
@@ -4037,7 +4186,7 @@ function Compiler.ResolveAssignConflicts(Stat: number, Kinds: { number }, Regs: 
 	for Index = 1, VarCount do
 		const Kind = Kinds[Index]
 
-		if (Kind == LValueIndexName or Kind == LValueIndexNumber or Kind == LValueIndexExpr) and buffer.readu8(AssignedRegs, Regs[Index]) ~= 0 then
+		if (Kind == LValueIndexName or Kind == LValueIndexNumber or Kind == LValueIndexExpr or Kind == LValuePrivateField) and buffer.readu8(AssignedRegs, Regs[Index]) ~= 0 then
 			buffer.writeu8(ConflictRegs, Regs[Index], 1)
 		end
 
@@ -4232,6 +4381,179 @@ function Compiler.CompileStatLocalFunction(Stat: number)
 	LocalDebugPcs[Binding] = Builder.GetDebugPc()
 end
 
+--// returns the member's offset plus 256 when it is static, and the class's nesting level in `ClassState.currClasses`
+-- from Compiler.cpp:computePrivateFieldInfo
+function Compiler.ComputePrivateFieldInfo(Name: string, Location: vector): (number, number)
+	const Classes = ClassState.currClasses :: { number }
+
+	for Level = #Classes, 1, -1 do
+		const Offsets = ClassState.classPrivateFieldOffsets[Classes[Level]]
+
+		if Offsets then
+			if const Bits = Offsets[Name] then
+				return Bits, Level - 1
+			end
+		end
+	end
+
+	return RaiseAt(Location, "Attempt to access undefined private field"), 0
+end
+
+-- from Compiler.cpp:compilePrivateFieldAccess
+function Compiler.CompilePrivateFieldAccess(Expr: number, Target: number, Source: number, Namecall: boolean)
+	const Bits, Level = Compiler.ComputePrivateFieldInfo(Strings[Nodes[Expr].z], Locations[Expr])
+
+	Builder.EmitABC(LopGetPrivateField, Target, Source, Level)
+	Builder.EmitAux(if Namecall then Bits + 512 else Bits)
+end
+
+-- from Compiler.cpp:compileClassObject
+function Compiler.CompileClassObject(Stat: number, Dest: number)
+	const OldTop = RegTop
+	const Class = Tree.classes[Nodes[Stat].y]
+	const Super = Class.super
+	--// the low bit of C tells an open class
+	const OpenBit = if Class.open then 1 else 0
+
+	if Super ~= 0 then
+		const SuperReg = GetExprLocalReg(Super)
+		const SuperDest = AllocReg(Stat, if SuperReg < 0 then 1 else 0)
+
+		if SuperReg >= 0 then
+			Builder.EmitABC(LopNewClass, Dest, SuperReg, OpenBit)
+		else
+			Compiler.CompileExpr(Super, SuperDest, false)
+			Builder.EmitABC(LopNewClass, Dest, SuperDest, OpenBit)
+		end
+	else
+		Builder.EmitABC(LopNewClass, Dest, InvalidReg, OpenBit)
+	end
+
+	--// the shape constant is patched in once every member is known
+	const AuxLabel = Builder.EmitLabel()
+
+	Builder.EmitAux(0xDEADBEEF)
+
+	const ClassName = Builder.AddConstantString(Class.name)
+
+	if ClassName < 0 then
+		RaiseAt(if Class.nameExpr ~= 0 then Locations[Class.nameExpr] else Tree.localLocations[Class.nameLocal], ConstantLimitMessage)
+	end
+
+	const Temp = AllocReg(Stat, 1)
+	const PropertyNames: { number } = {}
+	const MethodNames: { number } = {}
+	local PrivateInstanceCount = 0
+	local PrivateStaticCount = 0
+	local HasExplicitConstructor = false
+
+	for _, Member in Class.members do
+		const Func = Member.func
+
+		if Func == 0 then
+			if Member.private then
+				PrivateInstanceCount += 1
+			else
+				const Cid = Builder.AddConstantString(Member.name)
+
+				if Cid < 0 then
+					RaiseAt(Member.location, ConstantLimitMessage)
+				end
+
+				table.insert(PropertyNames, Cid)
+			end
+
+			continue
+		end
+
+		CompileExprFunction(Func, Temp, Dest)
+
+		if Member.private then
+			Builder.EmitABC(LopNewClassMember, Dest, ClassMemberPrivate, Temp)
+			Builder.EmitAux(PrivateStaticCount)
+			PrivateStaticCount += 1
+		else
+			const Cid = Builder.AddConstantString(Member.name)
+
+			if Cid < 0 then
+				RaiseAt(Locations[Func], ConstantLimitMessage)
+			end
+
+			table.insert(MethodNames, Cid)
+			Builder.EmitABC(LopNewClassMember, Dest, ClassMemberPublic, Temp)
+			Builder.EmitAux(Cid)
+		end
+
+		if Member.name == "__init" then
+			HasExplicitConstructor = true
+		end
+	end
+
+	--// every class has a constructor
+	if not HasExplicitConstructor then
+		const Cid = Builder.AddConstantString("__init")
+
+		if Cid < 0 then
+			RaiseAt(Locations[Stat], ConstantLimitMessage)
+		end
+
+		table.insert(MethodNames, Cid)
+	end
+
+	const Shape = Builder.AddClassShape(ClassName, PrivateInstanceCount, PrivateStaticCount, PropertyNames, MethodNames)
+
+	if Shape < 0 then
+		RaiseAt(Locations[Stat], ConstantLimitMessage)
+	end
+
+	Builder.PatchAux(AuxLabel, Shape)
+	RegTop = OldTop
+end
+
+-- from Compiler.cpp:compileClassDeclaration
+function Compiler.CompileClassDeclaration(Stat: number)
+	const Class = Tree.classes[Nodes[Stat].y]
+	const Modifier = Class.modifier
+
+	if Modifier == DeclareNone then
+		const NameExpr = Class.nameExpr
+		const Reg = GetExprLocalReg(NameExpr)
+
+		--// the class can be built in the local's register unless the superclass lives there
+		if Reg >= 0 and (Class.super == 0 or Reg ~= GetExprLocalReg(Class.super)) then
+			Compiler.CompileClassObject(Stat, Reg)
+
+			return
+		end
+
+		const OldTop = RegTop
+		const Source = AllocReg(Stat, 1)
+
+		Compiler.CompileClassObject(Stat, Source)
+
+		const Kind, LvReg, LvIndex, LvName, LvLocation = CompileLValue(NameExpr)
+
+		CompileAssign(Kind, LvReg, LvIndex, LvName, LvLocation, Source, NameExpr)
+		RegTop = OldTop
+
+		return
+	end
+
+	const Local = Class.nameLocal
+	const Reg = AllocReg(Stat, 1)
+
+	PushLocal(Local, Reg, DefaultAllocPc)
+
+	if Modifier == DeclareExport then
+		CheckExportedLocal(Local, Locations[Stat])
+		EnsureExportTable(Stat)
+		table.insert(ClassState.exportedClasses, Local)
+		ClassState.exportedClassRegs[Local] = Reg
+	end
+
+	Compiler.CompileClassObject(Stat, Reg)
+end
+
 -- from Compiler.cpp:compileExportTable
 --// runs for the main function only
 function Compiler.CompileExportTable()
@@ -4241,6 +4563,19 @@ function Compiler.CompileExportTable()
 	if not IsExportsEmpty() then
 		EnsureExportTable(LocNode)
 		TableReg = GetLocalReg(ExportTableLocal)
+
+		--// upstream walks a map hashed by node address; this uses declaration order
+		for _, ClassLocal in ClassState.exportedClasses do
+			const Name = LocalNames[ClassLocal]
+			const Cid = Builder.AddConstantString(Name)
+
+			if Cid < 0 then
+				RaiseAt(Locations[LocNode], ConstantLimitMessage)
+			end
+
+			Builder.EmitABC(LopSetTableKS, ClassState.exportedClassRegs[ClassLocal], TableReg, Builder.GetStringHash(Name))
+			Builder.EmitAux(Cid)
+		end
 
 		--// upstream walks a set hashed by node address, so its order varies between runs; this uses declaration order
 		for _, FuncLocal in ExportedVariables do
@@ -4318,6 +4653,13 @@ function Compiler.CompileFunction(Func: number, InitialFlags: number): (number, 
 		BuildExportTableShape()
 	end
 
+	--// the enclosing classes take the first upvalue indices
+	if const Classes = ClassState.enclosingClasses[Func] then
+		for _ = 1, #Classes do
+			table.insert(Upvals, 0)
+		end
+	end
+
 	const OldTop = RegTop
 	const Args = Record.args
 	const ParamCount = Lists[Args]
@@ -4380,8 +4722,10 @@ function Compiler.CompileFunction(Func: number, InitialFlags: number): (number, 
 	end
 
 	if DebugLevel >= 2 then
-		for _, Upvalue in Upvals do
-			Builder.PushDebugUpvalue(GetLocalName(Upvalue))
+		const Classes = ClassState.enclosingClasses[Func]
+
+		for Index, Upvalue in Upvals do
+			Builder.PushDebugUpvalue(if Upvalue == 0 then Tree.classes[(Classes :: { number })[Index]].name else GetLocalName(Upvalue))
 		end
 	end
 
@@ -4616,14 +4960,25 @@ function Compiler.CompileExprCall(Expr: number, Target: number, TargetCount: num
 	end
 
 	local MultCall = false
+	local ConstructCall = false
 
-	for Index = 1, ArgumentCount do
-		const Argument = Lists[Args + Index]
+	if ClassState.userDefinedClasses and not IsSelf and Bfid < 0 and FastPcallId < 0 and Tree.tableCalls[Expr] then
+		const CallTop = RegTop
 
-		if Index == ArgumentCount then
-			MultCall = CompileExprTempMultRet(Argument, Regs + SelfCount + Index)
-		else
-			CompileExprTempTop(Argument, Regs + SelfCount + Index)
+		--// registers past the argument are scratch
+		RegTop = Regs + 2
+		CompileExprTable(Lists[Args + 1], Regs + 1, true, Regs)
+		RegTop = CallTop
+		ConstructCall = true
+	else
+		for Index = 1, ArgumentCount do
+			const Argument = Lists[Args + Index]
+
+			if Index == ArgumentCount then
+				MultCall = CompileExprTempMultRet(Argument, Regs + SelfCount + Index)
+			else
+				CompileExprTempTop(Argument, Regs + SelfCount + Index)
+			end
 		end
 	end
 
@@ -4635,15 +4990,19 @@ function Compiler.CompileExprCall(Expr: number, Target: number, TargetCount: num
 
 		SetDebugLine(Nodes[Func + 1])
 
-		const Cid = Builder.AddConstantString(Name)
+		if Tree.privateAccess[Func] then
+			Compiler.CompilePrivateFieldAccess(Func, Regs, SelfReg, true)
+		else
+			const Cid = Builder.AddConstantString(Name)
 
-		if Cid < 0 then
-			RaiseAt(Locations[Func], ConstantLimitMessage)
+			if Cid < 0 then
+				RaiseAt(Locations[Func], ConstantLimitMessage)
+			end
+
+			Builder.EmitABC(LopNamecall, Regs, SelfReg, Builder.GetStringHash(Name))
+			Builder.EmitAux(Cid)
+			HintTemporaryExprRegType(FuncData.y, SelfReg, TypeTable, 2)
 		end
-
-		Builder.EmitABC(LopNamecall, Regs, SelfReg, Builder.GetStringHash(Name))
-		Builder.EmitAux(Cid)
-		HintTemporaryExprRegType(FuncData.y, SelfReg, TypeTable, 2)
 	elseif Bfid >= 0 or FastPcallId >= 0 then
 		const FastcallLabel = Builder.EmitLabel()
 
@@ -4662,17 +5021,29 @@ function Compiler.CompileExprCall(Expr: number, Target: number, TargetCount: num
 		end
 	end
 
+	const JumpLabel = Builder.EmitLabel()
+
+	if ConstructCall then
+		Builder.EmitABC(LopFinConstruct, Regs + 1, 0, 0)
+	end
+
+	const CallLabel = Builder.EmitLabel()
 	const ArgumentsOperand = if MultCall then 0 else SelfCount + ArgumentCount + 1
 	const ResultsOperand = if MultRet then 0 else TargetCount + 1
 	const CanInline = CurrentDepth ~= 0 and not MultCall and not MultRet
 
-	if Bfid < 0 and FastPcallId < 0 and CanInline then
+	if Bfid < 0 and FastPcallId < 0 and CanInline and not ConstructCall then
 		const FeedbackSlot = Builder.AddCallTargetSlot(Builder.GetInstructionCount())
 
 		Builder.EmitABC(LopCallFB, Regs, ArgumentsOperand, ResultsOperand)
 		Builder.EmitAux(FeedbackSlot)
 	else
 		Builder.EmitABC(LopCall, Regs, ArgumentsOperand, ResultsOperand)
+	end
+
+	--// `FINCONSTRUCT` holds the distance to its call
+	if ConstructCall and not Builder.PatchSkipC(JumpLabel, CallLabel) then
+		RaiseAt(Locations[Expr], JumpLimitMessage)
 	end
 
 	MoveCallResults(Target, TargetCount, TargetTop, Regs)
@@ -4697,7 +5068,7 @@ function Compiler.CompileExpr(Node: number, Target: number, TargetTemp: boolean)
 	if Kind == ExprLocal then
 		const Local = Data.y
 
-		if LocalExported[Local] and not ExportedFunctions[Local] then
+		if LocalExported[Local] and not ClassState.exportedClassRegs[Local] and not ExportedFunctions[Local] then
 			const Name = LocalNames[Local]
 			const Cid = Builder.AddConstantString(Name)
 
@@ -4875,6 +5246,8 @@ function Compiler.CompileStat(Node: number)
 		if Tree.aliases[Data.y].exported and AtTopLevel() then
 			HasTypeExports = true
 		end
+	elseif Kind == StatClass then
+		Compiler.CompileClassDeclaration(Node)
 	end
 end
 

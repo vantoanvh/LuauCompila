@@ -76,10 +76,14 @@
 		74 TypePackVariadic
 		75 TypePackGeneric
 
+		Statements the `userDefinedClasses` option enables:
+		76 StatClass            index into `classes`
+
 		Unary operators: Not 0, Minus 1, Len 2.
 		Binary operators: Add 0, Sub 1, Mul 2, Div 3, FloorDiv 4, Mod 5, Pow 6, Concat 7, CompareNe 8, CompareEq 9,
 		CompareLt 10, CompareLe 11, CompareGt 12, CompareGe 13, And 14, Or 15. Compound operators are the first eight.
 		Table item kinds: List 0, Record 1, General 2.
+		Class declaration modifiers: None 0, Local 1, Const 2, Export 3.
 ]]
 
 export type FunctionRecord = {
@@ -99,6 +103,25 @@ export type FunctionRecord = {
 }
 
 export type AliasRecord = { name: string, generics: { string }, type: number, exported: boolean }
+
+--// `func` is the method's `ExprFunction`, 0 for a property
+-- from Ast.h:AstClassProperty, AstClassMethod
+export type ClassMember = { name: string, location: vector, private: boolean, func: number }
+
+-- from Ast.h:AstStatClass
+export type ClassRecord = {
+	modifier: number,
+	open: boolean,
+	--// the `ExprLocal` or `ExprGlobal` a class without modifier assigns, else 0
+	nameExpr: number,
+	--// l:local the other modifiers declare, else 0
+	nameLocal: number,
+	name: string,
+	nameLocation: vector,
+	--// node or 0
+	super: number,
+	members: { ClassMember },
+}
 
 --// the local arrays are indexed by local id; `localDepths` holds `vector(functionDepth, loopDepth, 0)`
 export type Tree = {
@@ -121,6 +144,11 @@ export type Tree = {
 	--// what upstream's `FunctionVisitor` gathers: inner functions before outer ones
 	functions: { number },
 	calls: { number },
+	classes: { ClassRecord },
+	--// `ExprIndexName` nodes that name a private class member, by node id
+	privateAccess: { [number]: boolean },
+	--// `ExprCall` nodes whose only argument is a table constructor without parentheses, by node id; filled only with classes enabled
+	tableCalls: { [number]: boolean },
 	mentionsFenv: boolean,
 	lineStarts: { number },
 	hotComments: { string },

@@ -15,6 +15,8 @@ const Compiler = require("../Source/Compiler/Compiler")
 export type Setting = { Arguments: { string }, Options: Compiler.Options }
 
 const Roots = { "Reference/luau", "Tests/Corpus" }
+--// the reference compiler's switch for what the `userDefinedClasses` option does
+const ClassesFlag = "--fflags=DebugLuauUserDefinedClasses=true"
 
 const function Collect(Directory: string, Paths: { string })
 	for _, Entry in Fs.listdir(Directory) do
@@ -95,9 +97,9 @@ const function ReadScript(Path: string): string
 	return Contents
 end
 
---// every optimization, debug and type information level, then the vector options
+--// every optimization, debug and type information level, then the vector options; `Classes` adds user-defined classes
 -- from Compiler.h:CompileOptions
-const function GetSettings(): { Setting }
+const function GetSettings(Classes: boolean): { Setting }
 	const Settings: { Setting } = {}
 
 	for OptimizationLevel = 0, 2 do
@@ -118,10 +120,18 @@ const function GetSettings(): { Setting }
 		})
 	end
 
+	if Classes then
+		for _, Setting in Settings do
+			table.insert(Setting.Arguments, ClassesFlag)
+			Setting.Options.userDefinedClasses = true
+		end
+	end
+
 	return Settings
 end
 
 return {
+	ClassesFlag = ClassesFlag,
 	List = List,
 	ReadFile = ReadFile,
 	WriteFile = WriteFile,

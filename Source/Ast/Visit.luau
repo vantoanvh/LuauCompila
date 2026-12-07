@@ -48,11 +48,13 @@ const StatLocalFunction = 51
 const StatTypeFunction = 53
 const FirstCompound = 54
 const TypeReference = 62
+const StatClass = 76
 
 -- from Ast.cpp:visit
 const function CreateWalker(Tree: Syntax.Tree, Visitor: (Id: number, Data: vector) -> boolean): (Id: number) -> ()
 	const Nodes = Tree.nodes
 	const Lists = Tree.lists
+	const Classes = Tree.classes
 
 	const function Walk(Id: number)
 		const Data = Nodes[Id]
@@ -168,6 +170,22 @@ const function CreateWalker(Tree: Syntax.Tree, Visitor: (Id: number, Data: vecto
 			Walk(Data.z)
 		elseif Kind == StatTypeFunction then
 			Walk(Data.y)
+		elseif Kind == StatClass then
+			const Class = Classes[Data.y]
+
+			if Class.nameExpr ~= 0 then
+				Walk(Class.nameExpr)
+			end
+
+			if Class.super ~= 0 then
+				Walk(Class.super)
+			end
+
+			for _, Member in Class.members do
+				if Member.func ~= 0 then
+					Walk(Member.func)
+				end
+			end
 		end
 	end
 

@@ -16,6 +16,7 @@
 
 -- from Bytecode.h:LuauBytecodeTag
 const BytecodeVersion = 14
+const ClassesBytecodeVersion = 100
 const TypeEncodingVersion = 3
 const ConstantNil = 0
 const ConstantBoolean = 1
@@ -26,6 +27,7 @@ const ConstantTable = 5
 const ConstantClosure = 6
 const ConstantVector = 7
 const ConstantTableWithConstants = 8
+const ConstantClassShape = 10
 
 -- from Bytecode.h:LuauOpcode
 const OpReturn = 22
@@ -37,6 +39,7 @@ const FlagInlinable = 8
 
 -- from Bytecode.h:LuauFeedbackType
 const FeedbackCallTarget = 0
+const FeedbackConstruct = 1
 
 -- from BytecodeBuilder.h:kMaxConstantCount
 const MaxConstantCount = 8388608
@@ -144,7 +147,9 @@ local TypedLocals = buffer.create(1024)
 local TypedLocalCount = 0
 const DebugUpvalues: { number } = {}
 const TypedUpvalues: { number } = {}
-local CallTargetPcs: { number } = {}
+--// a feedback slot's kind, and its call's pc or its construct shape's constant id
+local FeedbackKinds: { number } = {}
+local FeedbackValues: { number } = {}
 
 const function Grow(Source: buffer, Needed: number): buffer
 	const Result = buffer.create(math.max(buffer.len(Source) * 2, Needed))
@@ -206,10 +211,12 @@ const function ClearState()
 		table.clear(ChildIndices)
 	end
 
-	if #CallTargetPcs > ReusedTableLimit then
-		CallTargetPcs = {}
+	if #FeedbackKinds > ReusedTableLimit then
+		FeedbackKinds = {}
+		FeedbackValues = {}
 	else
-		table.clear(CallTargetPcs)
+		table.clear(FeedbackKinds)
+		table.clear(FeedbackValues)
 	end
 
 	--// a function holds too few upvalues to outgrow the limit
@@ -355,12 +362,12 @@ end
 -- from BytecodeBuilder.cpp:endFunction, writeFunction
 const function EndFunction(MaxStackSize: number, UpvalueCount: number, Flags: number, Cost: buffer?)
 	const UpvalueTypeCount = #TypedUpvalues
-	const CallTargetCount = #CallTargetPcs
+	const FeedbackCount = #FeedbackKinds
 	const UpvalueNameCount = #DebugUpvalues
 	const ChildCount = #Children
 
 	--// an upper bound for the whole function, so that the writes below need no capacity checks
-	const Bound = 128 + #TypeInformation + UpvalueTypeCount + TypedLocalCount * 12 + InstructionCount * 9 + ConstantsLength + ChildCount * 5 + DebugLocalCount * 16 + UpvalueNameCount * 5 + CallTargetCount * 6
+	const Bound = 128 + #TypeInformation + UpvalueTypeCount + TypedLocalCount * 12 + InstructionCount * 9 + ConstantsLength + ChildCount * 5 + DebugLocalCount * 16 + UpvalueNameCount * 5 + FeedbackCount * 6
 
 	if FunctionsLength + Bound > buffer.len(Functions) then
 		Functions = Grow(Functions, FunctionsLength + Bound)
@@ -450,11 +457,11 @@ const function EndFunction(MaxStackSize: number, UpvalueCount: number, Flags: nu
 		Offset += 1
 	end
 
-	Offset = WriteVarInt(Target, Offset, CallTargetCount)
+	Offset = WriteVarInt(Target, Offset, FeedbackCount)
 
-	for _, Pc in CallTargetPcs do
-		buffer.writeu8(Target, Offset, FeedbackCallTarget)
-		Offset = WriteVarInt(Target, Offset + 1, Pc)
+	for Slot, Kind in FeedbackKinds do
+		buffer.writeu8(Target, Offset, Kind)
+		Offset = WriteVarInt(Target, Offset + 1, FeedbackValues[Slot])
 	end
 
 	if bit32.btest(Flags, FlagInlinable) then
@@ -659,6 +666,35 @@ const function AddConstantTable(Shape: TableShape): number
 	return AddEncodedConstant(buffer.readstring(Encoding, 0, Offset))
 end
 
+--// class shapes are never shared; names are string constant ids
+-- from BytecodeBuilder.cpp:addClassShape, writeClassShape
+const function AddClassShape(ClassName: number, PrivateInstanceCount: number, PrivateStaticCount: number, PropertyNames: { number }, MethodNames: { number }): number
+	const Bound = 18 + (#PropertyNames + #MethodNames) * 5
+
+	if ConstantsLength + Bound > buffer.len(Constants) then
+		Constants = Grow(Constants, ConstantsLength + Bound)
+	end
+
+	buffer.writeu8(Constants, ConstantsLength, ConstantClassShape)
+
+	local Offset = WriteVarInt(Constants, ConstantsLength + 1, ClassName)
+
+	buffer.writeu8(Constants, Offset, PrivateInstanceCount)
+	buffer.writeu8(Constants, Offset + 1, PrivateStaticCount)
+	Offset = WriteVarInt(Constants, Offset + 2, #PropertyNames + PrivateInstanceCount)
+	Offset = WriteVarInt(Constants, Offset, #MethodNames + PrivateStaticCount)
+
+	for _, Property in PropertyNames do
+		Offset = WriteVarInt(Constants, Offset, Property)
+	end
+
+	for _, Method in MethodNames do
+		Offset = WriteVarInt(Constants, Offset, Method)
+	end
+
+	return CommitConstant(Offset - ConstantsLength)
+end
+
 -- from BytecodeBuilder.cpp:addConstantClosure
 const function AddConstantClosure(FunctionId: number): number
 	if const Found = ClosureConstants[FunctionId] then
@@ -680,9 +716,18 @@ end
 
 -- from BytecodeBuilder.cpp:addCallTargetSlot
 const function AddCallTargetSlot(Pc: number): number
-	table.insert(CallTargetPcs, Pc)
+	table.insert(FeedbackKinds, FeedbackCallTarget)
+	table.insert(FeedbackValues, Pc)
 
-	return #CallTargetPcs - 1
+	return #FeedbackKinds - 1
+end
+
+-- from BytecodeBuilder.cpp:addConstructSlot
+const function AddConstructSlot(ShapeCid: number): number
+	table.insert(FeedbackKinds, FeedbackConstruct)
+	table.insert(FeedbackValues, ShapeCid)
+
+	return #FeedbackKinds - 1
 end
 
 -- from BytecodeBuilder.cpp:addChildFunction
@@ -963,8 +1008,10 @@ const function ExpandJumps(): ({ number }, boolean)
 	RemapRanges(DebugLocals, DebugLocalCount, Remap)
 	RemapRanges(TypedLocals, TypedLocalCount, Remap)
 
-	for Slot, CallPc in CallTargetPcs do
-		CallTargetPcs[Slot] = Remap[CallPc]
+	for Slot, Kind in FeedbackKinds do
+		if Kind == FeedbackCallTarget then
+			FeedbackValues[Slot] = Remap[FeedbackValues[Slot]]
+		end
 	end
 
 	return Remap, false
@@ -1069,12 +1116,13 @@ const function GetStringHash(Value: string): number
 	return Hash
 end
 
--- from BytecodeBuilder.cpp:finalize, getBytecode
-const function Finalize(): buffer
+--// `Classes` selects the version upstream writes with `DebugLuauUserDefinedClasses`
+-- from BytecodeBuilder.cpp:finalize, getBytecode, getVersion
+const function Finalize(Classes: boolean): buffer
 	const Length = 3 + GetVarIntSize(StringCount) + StringsLength + GetVarIntSize(FunctionCount) + FunctionsLength + GetVarIntSize(MainFunction)
 	const Result = buffer.create(Length)
 
-	buffer.writeu8(Result, 0, BytecodeVersion)
+	buffer.writeu8(Result, 0, if Classes then ClassesBytecodeVersion else BytecodeVersion)
 	buffer.writeu8(Result, 1, TypeEncodingVersion)
 
 	local Offset = WriteVarInt(Result, 2, StringCount)
@@ -1104,8 +1152,10 @@ return {
 	AddConstantString = AddConstantString,
 	AddImport = AddImport,
 	AddConstantTable = AddConstantTable,
+	AddClassShape = AddClassShape,
 	AddConstantClosure = AddConstantClosure,
 	AddCallTargetSlot = AddCallTargetSlot,
+	AddConstructSlot = AddConstructSlot,
 	AddChildFunction = AddChildFunction,
 	EmitABC = EmitABC,
 	EmitAD = EmitAD,

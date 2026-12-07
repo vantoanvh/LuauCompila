@@ -21,6 +21,8 @@ const Runtime = require("../../Runtime")
 const Typeof = typeof
 const Error = error
 
+const Classes = Runtime.Classes
+
 type Registers = Runtime.Registers
 
 type Handler = Runtime.Handler
@@ -48,7 +50,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 										const Object = Stack[6]
 										const Found = Object[Method]
 
-										if Found == nil then
+										if Found == nil and not Classes.IsObject(Object) then
 											Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 										end
 
@@ -64,7 +66,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 									const Object = Stack[7]
 									const Found = Object[Method]
 
-									if Found == nil then
+									if Found == nil and not Classes.IsObject(Object) then
 										Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 									end
 
@@ -80,7 +82,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 									const Object = Stack[8]
 									const Found = Object[Method]
 
-									if Found == nil then
+									if Found == nil and not Classes.IsObject(Object) then
 										Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 									end
 
@@ -96,7 +98,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[9]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -114,7 +116,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 									const Object = Stack[10]
 									const Found = Object[Method]
 
-									if Found == nil then
+									if Found == nil and not Classes.IsObject(Object) then
 										Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 									end
 
@@ -130,7 +132,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[11]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -147,7 +149,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[12]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -163,7 +165,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[13]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -182,7 +184,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 									const Object = Stack[14]
 									const Found = Object[Method]
 
-									if Found == nil then
+									if Found == nil and not Classes.IsObject(Object) then
 										Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 									end
 
@@ -198,7 +200,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[15]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -215,7 +217,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[16]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -231,7 +233,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[17]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -249,7 +251,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[18]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -265,7 +267,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[19]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -282,7 +284,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[20]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -298,7 +300,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[21]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -318,7 +320,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 									const Object = Stack[6]
 									const Found = Object[Method]
 
-									if Found == nil then
+									if Found == nil and not Classes.IsObject(Object) then
 										Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 									end
 
@@ -334,7 +336,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[7]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -351,7 +353,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[8]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -366,7 +368,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[9]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -384,7 +386,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[10]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -400,7 +402,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[11]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -417,7 +419,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[12]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -433,7 +435,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[13]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -452,7 +454,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[14]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -468,7 +470,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[15]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -485,7 +487,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[16]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -501,7 +503,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[17]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -519,7 +521,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[18]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -535,7 +537,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[19]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -552,7 +554,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[20]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -568,7 +570,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[21]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -589,7 +591,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 									const Object = Stack[6]
 									const Found = Object[Method]
 
-									if Found == nil then
+									if Found == nil and not Classes.IsObject(Object) then
 										Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 									end
 
@@ -605,7 +607,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[7]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -622,7 +624,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[8]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -638,7 +640,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[9]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -655,7 +657,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[10]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -671,7 +673,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[11]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -688,7 +690,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[12]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -704,7 +706,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[13]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -723,7 +725,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[14]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -739,7 +741,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[15]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -756,7 +758,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[16]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -772,7 +774,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[17]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -790,7 +792,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[18]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -806,7 +808,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[19]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -823,7 +825,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[20]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -839,7 +841,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[21]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -859,7 +861,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[6]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -875,7 +877,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[7]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -892,7 +894,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[8]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -908,7 +910,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[9]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -926,7 +928,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[10]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -941,7 +943,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[11]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -958,7 +960,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[12]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -974,7 +976,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[13]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -993,7 +995,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[14]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1009,7 +1011,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[15]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1026,7 +1028,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[16]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1042,7 +1044,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[17]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1060,7 +1062,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[18]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1076,7 +1078,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[19]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1093,7 +1095,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[20]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1109,7 +1111,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[21]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -1131,7 +1133,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 									const Object = Stack[6]
 									const Found = Object[Method]
 
-									if Found == nil then
+									if Found == nil and not Classes.IsObject(Object) then
 										Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 									end
 
@@ -1147,7 +1149,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[7]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -1164,7 +1166,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[8]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -1180,7 +1182,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[9]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1198,7 +1200,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[10]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -1214,7 +1216,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[11]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1230,7 +1232,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[12]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1246,7 +1248,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[13]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1265,7 +1267,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[14]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -1281,7 +1283,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[15]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1298,7 +1300,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[16]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1314,7 +1316,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[17]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1332,7 +1334,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[18]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1348,7 +1350,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[19]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1365,7 +1367,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[20]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1381,7 +1383,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[21]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1401,7 +1403,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[6]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -1417,7 +1419,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[7]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1434,7 +1436,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[8]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1450,7 +1452,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[9]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1468,7 +1470,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[10]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1484,7 +1486,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[11]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1501,7 +1503,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[12]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1516,7 +1518,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[13]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1535,7 +1537,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[14]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1551,7 +1553,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[15]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1568,7 +1570,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[16]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1584,7 +1586,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[17]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1602,7 +1604,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[18]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1618,7 +1620,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[19]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1635,7 +1637,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[20]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1651,7 +1653,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[21]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -1672,7 +1674,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[6]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -1688,7 +1690,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[7]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1705,7 +1707,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[8]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1721,7 +1723,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[9]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1739,7 +1741,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[10]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1755,7 +1757,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[11]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1772,7 +1774,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[12]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1788,7 +1790,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[13]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1806,7 +1808,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[14]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1822,7 +1824,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[15]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1839,7 +1841,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[16]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1855,7 +1857,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[17]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1873,7 +1875,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[18]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1889,7 +1891,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[19]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1906,7 +1908,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[20]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -1922,7 +1924,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[21]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -1942,7 +1944,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[6]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -1958,7 +1960,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[7]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1975,7 +1977,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[8]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -1991,7 +1993,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[9]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2009,7 +2011,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[10]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2025,7 +2027,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[11]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2042,7 +2044,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[12]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2058,7 +2060,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[13]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -2077,7 +2079,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[14]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2092,7 +2094,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[15]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2109,7 +2111,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[16]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2125,7 +2127,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[17]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -2143,7 +2145,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[18]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2159,7 +2161,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[19]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -2176,7 +2178,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[20]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -2192,7 +2194,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[21]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -2215,7 +2217,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 									const Object = Stack[6]
 									const Found = Object[Method]
 
-									if Found == nil then
+									if Found == nil and not Classes.IsObject(Object) then
 										Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 									end
 
@@ -2231,7 +2233,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[7]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -2248,7 +2250,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[8]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -2264,7 +2266,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[9]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2282,7 +2284,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[10]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -2298,7 +2300,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[11]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2315,7 +2317,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[12]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2331,7 +2333,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[13]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2350,7 +2352,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[14]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -2366,7 +2368,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[15]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2382,7 +2384,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[16]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2398,7 +2400,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[17]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2416,7 +2418,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[18]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2432,7 +2434,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[19]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2449,7 +2451,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[20]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2465,7 +2467,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[21]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2485,7 +2487,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[6]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -2501,7 +2503,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[7]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2518,7 +2520,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[8]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2534,7 +2536,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[9]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2552,7 +2554,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[10]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2568,7 +2570,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[11]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2585,7 +2587,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[12]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2601,7 +2603,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[13]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2620,7 +2622,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[14]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2636,7 +2638,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[15]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2653,7 +2655,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[16]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2668,7 +2670,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[17]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2686,7 +2688,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[18]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2702,7 +2704,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[19]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2719,7 +2721,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[20]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2735,7 +2737,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[21]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -2756,7 +2758,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[6]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -2772,7 +2774,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[7]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2789,7 +2791,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[8]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2805,7 +2807,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[9]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2823,7 +2825,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[10]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2839,7 +2841,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[11]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2856,7 +2858,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[12]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2872,7 +2874,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[13]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2891,7 +2893,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[14]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -2907,7 +2909,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[15]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2924,7 +2926,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[16]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2940,7 +2942,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[17]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2957,7 +2959,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[18]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -2973,7 +2975,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[19]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -2990,7 +2992,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[20]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3006,7 +3008,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[21]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3026,7 +3028,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[6]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -3042,7 +3044,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[7]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3059,7 +3061,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[8]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3075,7 +3077,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[9]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3093,7 +3095,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[10]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3109,7 +3111,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[11]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3126,7 +3128,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[12]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3142,7 +3144,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[13]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3161,7 +3163,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[14]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3177,7 +3179,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[15]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3194,7 +3196,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[16]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3210,7 +3212,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[17]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3228,7 +3230,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[18]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3243,7 +3245,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[19]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3260,7 +3262,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[20]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3276,7 +3278,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[21]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -3298,7 +3300,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 								const Object = Stack[6]
 								const Found = Object[Method]
 
-								if Found == nil then
+								if Found == nil and not Classes.IsObject(Object) then
 									Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 								end
 
@@ -3314,7 +3316,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[7]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -3331,7 +3333,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[8]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -3347,7 +3349,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[9]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3365,7 +3367,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[10]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -3381,7 +3383,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[11]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3398,7 +3400,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[12]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3414,7 +3416,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[13]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3433,7 +3435,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[14]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -3449,7 +3451,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[15]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3466,7 +3468,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[16]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3482,7 +3484,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[17]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3500,7 +3502,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[18]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3516,7 +3518,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[19]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3532,7 +3534,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[20]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3548,7 +3550,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[21]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3568,7 +3570,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[6]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -3584,7 +3586,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[7]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3601,7 +3603,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[8]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3617,7 +3619,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[9]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3635,7 +3637,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[10]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3651,7 +3653,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[11]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3668,7 +3670,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[12]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3684,7 +3686,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[13]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3703,7 +3705,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[14]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3719,7 +3721,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[15]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3736,7 +3738,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[16]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3752,7 +3754,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[17]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3770,7 +3772,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[18]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3786,7 +3788,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[19]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3803,7 +3805,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[20]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3818,7 +3820,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[21]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -3839,7 +3841,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 							const Object = Stack[6]
 							const Found = Object[Method]
 
-							if Found == nil then
+							if Found == nil and not Classes.IsObject(Object) then
 								Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 							end
 
@@ -3855,7 +3857,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[7]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3872,7 +3874,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[8]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3888,7 +3890,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[9]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3906,7 +3908,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[10]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3922,7 +3924,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[11]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3939,7 +3941,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[12]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -3955,7 +3957,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[13]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -3974,7 +3976,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[14]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -3990,7 +3992,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[15]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -4007,7 +4009,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[16]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -4023,7 +4025,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[17]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4041,7 +4043,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[18]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -4057,7 +4059,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[19]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4074,7 +4076,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[20]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4090,7 +4092,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[21]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -4109,7 +4111,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 						const Object = Stack[6]
 						const Found = Object[Method]
 
-						if Found == nil then
+						if Found == nil and not Classes.IsObject(Object) then
 							Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 						end
 
@@ -4125,7 +4127,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[7]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -4142,7 +4144,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[8]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -4158,7 +4160,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[9]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4176,7 +4178,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[10]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -4192,7 +4194,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[11]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4209,7 +4211,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[12]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4225,7 +4227,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[13]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -4244,7 +4246,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 					const Object = Stack[14]
 					const Found = Object[Method]
 
-					if Found == nil then
+					if Found == nil and not Classes.IsObject(Object) then
 						Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 					end
 
@@ -4260,7 +4262,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[15]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4277,7 +4279,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[16]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4293,7 +4295,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[17]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -4311,7 +4313,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 				const Object = Stack[18]
 				const Found = Object[Method]
 
-				if Found == nil then
+				if Found == nil and not Classes.IsObject(Object) then
 					Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 				end
 
@@ -4327,7 +4329,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[19]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -4344,7 +4346,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[20]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -4360,7 +4362,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 		const Object = Stack[21]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 

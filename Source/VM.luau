@@ -37,6 +37,8 @@
 
 -- Environment changes in the VM are not supposed to alter the behaviour of the VM so we localise globals beforehand ( from Fiu )
 
+const Classes = require("./Classes")
+
 const Type = type
 const Typeof = typeof
 const Error = error
@@ -117,6 +119,7 @@ type Raw = {
 	Constants: { any },
 	ConstantKinds: { number },
 	Protos: { number },
+	Shapes: { number },
 }
 
 type BackEdge = {
@@ -147,7 +150,7 @@ const HasAux: { [number]: boolean } = {
 	[7] = true, [8] = true, [12] = true, [15] = true, [16] = true, [20] = true, [27] = true, [28] = true, [29] = true,
 	[30] = true, [31] = true, [32] = true, [53] = true, [55] = true, [58] = true, [60] = true, [66] = true, [74] = true,
 	[75] = true, [77] = true, [78] = true, [79] = true, [80] = true, [83] = true, [84] = true, [85] = true, [86] = true,
-	[87] = true, [88] = true, [90] = true, [91] = true,
+	[87] = true, [88] = true, [90] = true, [91] = true, [93] = true, [94] = true,
 }
 
 -- Bytecode opcodes that decode to nothing: NOP, BREAK, FASTCALL3, PREPVARARGS, FASTCALL, COVERAGE, CAPTURE, FASTCALL1/2/2K, FASTPCALL.
@@ -1590,10 +1593,10 @@ const function MakeSetTableN(Mode: number, OnNext: Handler, OnTarget: Handler, A
 	end, Link
 end
 
-const function MakeNewClassMember(Mode: number, OnNext: Handler, OnTarget: Handler, A: number, C: number, K: any): (Handler, Linker)
+const function MakeNewClass(Mode: number, OnNext: Handler, OnTarget: Handler, A: number, B: number, Class: Classes.Class, IsOpen: boolean, HasSuper: boolean): (Handler, Linker)
 	if Mode == 1 then
 		return function(Stack: Registers): Handler?
-			Stack[A][K] = Stack[C]
+			Stack[A] = Classes.Declare(Class, IsOpen, HasSuper, Stack[B])
 
 			return OnNext(Stack)
 		end, Unlinked
@@ -1606,7 +1609,142 @@ const function MakeNewClassMember(Mode: number, OnNext: Handler, OnTarget: Handl
 	end
 
 	return function(Stack: Registers): Handler?
-		Stack[A][K] = Stack[C]
+		Stack[A] = Classes.Declare(Class, IsOpen, HasSuper, Stack[B])
+
+		return NextFn
+	end, Link
+end
+
+const function MakeNewClassMember(Mode: number, OnNext: Handler, OnTarget: Handler, A: number, C: number, K: any): (Handler, Linker)
+	if Mode == 1 then
+		return function(Stack: Registers): Handler?
+			Classes.AddMember(Stack[A], K, Stack[C])
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	local NextFn = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	return function(Stack: Registers): Handler?
+		Classes.AddMember(Stack[A], K, Stack[C])
+
+		return NextFn
+	end, Link
+end
+
+const function MakeNewPrivateMember(Mode: number, OnNext: Handler, OnTarget: Handler, A: number, C: number, Index: number): (Handler, Linker)
+	if Mode == 1 then
+		return function(Stack: Registers): Handler?
+			Classes.AddPrivateMember(Stack[A], Index, Stack[C])
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	local NextFn = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	return function(Stack: Registers): Handler?
+		Classes.AddPrivateMember(Stack[A], Index, Stack[C])
+
+		return NextFn
+	end, Link
+end
+
+-- CONSTRUCT: a copy of the site's template, or an object when the callee in B is a class whose default construction it matches.
+const function MakeConstruct(Mode: number, OnNext: Handler, OnTarget: Handler, A: number, B: number, Site: Classes.Site, Template: Store): (Handler, Linker)
+	if Mode == 1 then
+		return function(Stack: Registers): Handler?
+			const Callee = Stack[B]
+
+			Stack[A] = if Typeof(Callee) == "userdata" then Classes.Construct(Callee, Site) else TableClone(Template)
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	local NextFn = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	return function(Stack: Registers): Handler?
+		const Callee = Stack[B]
+
+		Stack[A] = if Typeof(Callee) == "userdata" then Classes.Construct(Callee, Site) else TableClone(Template)
+
+		return NextFn
+	end, Link
+end
+
+const function MakeGetPrivateField(Mode: number, OnNext: Handler, OnTarget: Handler, A: number, A1: number, B: number, C: number, IsCell: boolean, Offset: number, IsStatic: boolean, IsNameCall: boolean): (Handler, Linker)
+	if Mode == 1 then
+		return function(Stack: Registers): Handler?
+			const Object = Stack[B]
+			const Captured = Stack[1][C]
+			const Value = Classes.GetPrivate(Object, if IsCell then Captured[1][Captured[2]] else Captured, Offset, IsStatic)
+
+			if IsNameCall then
+				Stack[A1] = Object
+			end
+
+			Stack[A] = Value
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	local NextFn = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	return function(Stack: Registers): Handler?
+		const Object = Stack[B]
+		const Captured = Stack[1][C]
+		const Value = Classes.GetPrivate(Object, if IsCell then Captured[1][Captured[2]] else Captured, Offset, IsStatic)
+
+		if IsNameCall then
+			Stack[A1] = Object
+		end
+
+		Stack[A] = Value
+
+		return NextFn
+	end, Link
+end
+
+const function MakeSetPrivateField(Mode: number, OnNext: Handler, OnTarget: Handler, A: number, B: number, C: number, IsCell: boolean, Offset: number): (Handler, Linker)
+	if Mode == 1 then
+		return function(Stack: Registers): Handler?
+			const Captured = Stack[1][C]
+
+			Classes.SetPrivate(Stack[B], if IsCell then Captured[1][Captured[2]] else Captured, Offset, Stack[A])
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	local NextFn = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	return function(Stack: Registers): Handler?
+		const Captured = Stack[1][C]
+
+		Classes.SetPrivate(Stack[B], if IsCell then Captured[1][Captured[2]] else Captured, Offset, Stack[A])
 
 		return NextFn
 	end, Link
@@ -1710,7 +1848,7 @@ const function MakeNameCall(Mode: number, OnNext: Handler, OnTarget: Handler, A:
 			const Object = Stack[B]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -1731,7 +1869,7 @@ const function MakeNameCall(Mode: number, OnNext: Handler, OnTarget: Handler, A:
 		const Object = Stack[B]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -3133,6 +3271,74 @@ const function MakeJumpIf(Mode: number, OnNext: Handler, OnTarget: Handler, A: n
 	end, Link
 end
 
+-- FINCONSTRUCT: when CONSTRUCT built an object in A, stores it as the result of the CALL it skips (the call's register CallA
+-- and result count CallC); otherwise continues with that CALL.
+const function MakeFinConstruct(Mode: number, OnNext: Handler, OnTarget: Handler, A: number, CallA: number, CallC: number): (Handler, Linker)
+	const function Finish(Stack: Registers)
+		Stack[CallA] = Stack[A]
+
+		if CallC == 0 then
+			Stack[5] = CallA
+		end
+
+		for Slot = CallA + 1, CallA + CallC - 2 do
+			Stack[Slot] = nil
+		end
+	end
+
+	if Mode == 3 then
+		return function(Stack: Registers): Handler?
+			if Type(Stack[A]) == "userdata" then
+				Finish(Stack)
+
+				return OnTarget(Stack)
+			end
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	local NextFn = OnNext
+	local TargetFn = OnTarget
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+		TargetFn = LinkedTarget
+	end
+
+	if Mode == 2 then
+		return function(Stack: Registers): Handler?
+			if Type(Stack[A]) == "userdata" then
+				Finish(Stack)
+
+				return OnTarget(Stack)
+			end
+
+			return NextFn
+		end, Link
+	elseif Mode == 1 then
+		return function(Stack: Registers): Handler?
+			if Type(Stack[A]) == "userdata" then
+				Finish(Stack)
+
+				return TargetFn
+			end
+
+			return OnNext(Stack)
+		end, Link
+	end
+
+	return function(Stack: Registers): Handler?
+		if Type(Stack[A]) == "userdata" then
+			Finish(Stack)
+
+			return TargetFn
+		end
+
+		return NextFn
+	end, Link
+end
+
 const function MakeJumpIfNot(Mode: number, OnNext: Handler, OnTarget: Handler, A: number): (Handler, Linker)
 	if Mode == 3 then
 		return function(Stack: Registers): Handler?
@@ -3800,9 +4006,7 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 
 	if LuauVersion == 0 then
 		Error(BufferReadString(Stream, 1, BufferLen(Stream) - 1), 0)
-	elseif LuauVersion == 100 then
-		Error("bytecode version 100 is unsupported", 0)
-	elseif LuauVersion < 3 or LuauVersion > 14 then
+	elseif (LuauVersion < 3 or LuauVersion > 14) and LuauVersion ~= 100 then
 		Error("the version of the provided bytecode is unsupported", 0)
 	elseif LuauVersion >= 4 then
 		TypesVersion = ReadByte()
@@ -3859,6 +4063,7 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 		const ConstantCount = ReadVarInt()
 		const Constants: { any } = TableCreate(ConstantCount)
 		const ConstantKinds: { number } = {}
+		const ClassConstants: { number } = {}
 
 		for Index = 1, ConstantCount do
 			const Kind = ReadByte()
@@ -3906,13 +4111,25 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 
 				Constant = Pairs
 			elseif Kind == 10 then -- Class shape
-				ReadVarInt()
+				const Name = ReadVarInt()
+				const PrivateFieldCount = ReadByte()
+				const PrivateMethodCount = ReadByte()
+				const PropertyCount = ReadVarInt()
+				const MethodCount = ReadVarInt()
+				const Properties: { number } = {}
+				const Methods: { number } = {}
 
-				const MemberCount = ReadVarInt() + ReadVarInt()
-
-				for _ = 1, MemberCount do
-					ReadVarInt()
+				for Member = 1, PropertyCount - PrivateFieldCount do
+					Properties[Member] = ReadVarInt()
 				end
+
+				for Member = 1, MethodCount - PrivateMethodCount do
+					Methods[Member] = ReadVarInt()
+				end
+
+				-- member names may be later constants, so the class is made once every constant is read
+				Constant = { Name, PrivateFieldCount, Properties, PrivateMethodCount, Methods }
+				table.insert(ClassConstants, Index)
 			elseif Kind == 11 then -- Double-precision vector
 				const X = ReadDouble()
 				const Y = ReadDouble()
@@ -3925,6 +4142,22 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 			end
 
 			Constants[Index] = Constant
+		end
+
+		for _, Index in ClassConstants do
+			const Shape = Constants[Index]
+			const Properties: { string } = {}
+			const Methods: { string } = {}
+
+			for Member, Constant in Shape[3] do
+				Properties[Member] = Constants[Constant + 1]
+			end
+
+			for Member, Constant in Shape[5] do
+				Methods[Member] = Constants[Constant + 1]
+			end
+
+			Constants[Index] = Classes.New(Constants[Shape[1] + 1], Properties, Shape[2], Methods, Shape[4])
 		end
 
 		const ProtoCount = ReadVarInt()
@@ -3957,10 +4190,15 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 			end
 		end
 
+		-- feedback slots: a call target names an instruction offset, a CONSTRUCT site the table constant it duplicates
+		const Shapes: { number } = {}
+
 		if LuauVersion >= 11 then
-			for _ = 1, ReadVarInt() do
-				ReadByte() -- slot type
-				ReadVarInt() -- instruction offset
+			for Slot = 1, ReadVarInt() do
+				const SlotKind = ReadByte()
+				const Operand = ReadVarInt()
+
+				Shapes[Slot] = if SlotKind == 1 then Operand + 1 else 0
 			end
 		end
 
@@ -3977,6 +4215,7 @@ const function Deserialize(Bytecode: string | buffer, Config: Settings): ({ Raw 
 			Constants = Constants,
 			ConstantKinds = ConstantKinds,
 			Protos = Protos,
+			Shapes = Shapes,
 		}
 	end
 
@@ -4067,6 +4306,8 @@ const function Decode(Raw: Raw, Proto: Proto, RawList: { Raw }, ProtoList: { Pro
 			Primary[Index] = Jump
 		elseif Branches[Opcode] then
 			Secondary[Index] = Jump
+		elseif Opcode == 92 then -- FINCONSTRUCT; its branch skips the CALL C words ahead
+			Secondary[Index] = Ordinal[Start + 2 + Bit32RShift(Value, 24)]
 		elseif Opcode == 3 and Bit32RShift(Value, 24) ~= 0 then -- LOADB with skip
 			Primary[Index] = Ordinal[Start + 1 + Bit32RShift(Value, 24)]
 		elseif Opcode == 22 then -- RETURN
@@ -4463,8 +4704,44 @@ const function Decode(Raw: Raw, Proto: Proto, RawList: { Raw }, ProtoList: { Pro
 			Made, Link = MakeIDiv(Mode, OnNext, OnTarget, A, B + RegisterBase + 1, C + RegisterBase + 1)
 		elseif Opcode == 82 then -- IDIVK
 			Made, Link = MakeIDivK(Mode, OnNext, OnTarget, A, B + RegisterBase + 1, Constants[C + 1])
-		elseif Opcode == 86 then -- NEWCLASSMEMBER
+		elseif Opcode == 86 and B == 0 then -- NEWCLASSMEMBER, public
 			Made, Link = MakeNewClassMember(Mode, OnNext, OnTarget, A, C + RegisterBase + 1, Constants[Aux + 1])
+		elseif Opcode == 86 then -- NEWCLASSMEMBER, private
+			Made, Link = MakeNewPrivateMember(Mode, OnNext, OnTarget, A, C + RegisterBase + 1, Bit32BAnd(Aux, 0xFF))
+		elseif Opcode == 90 then -- NEWCLASS
+			Made, Link = MakeNewClass(Mode, OnNext, OnTarget, A, B + RegisterBase + 1, Constants[Aux + 1], Bit32BTest(C, 1), B ~= 0xFF)
+		elseif Opcode == 91 then -- CONSTRUCT
+			const ShapeConstant = Raw.Shapes[Aux + 1]
+			const Template: Store = {}
+			const Keys: { any } = {}
+
+			if Raw.ConstantKinds[ShapeConstant] == 8 then
+				const Pairs = Constants[ShapeConstant]
+
+				for Pair = 1, #Pairs, 2 do
+					const Key = Constants[Pairs[Pair] + 1]
+
+					table.insert(Keys, Key)
+
+					if Pairs[Pair + 1] >= 0 then
+						Template[Key] = Constants[Pairs[Pair + 1] + 1]
+					end
+				end
+			else
+				for _, Key in Constants[ShapeConstant] do
+					table.insert(Keys, Constants[Key + 1])
+				end
+			end
+
+			Made, Link = MakeConstruct(Mode, OnNext, OnTarget, A, B + RegisterBase + 1, { Template = Template, Keys = Keys, Class = nil, Match = false }, Template)
+		elseif Opcode == 92 then -- FINCONSTRUCT
+			const Call = Words[Start + 1 + C]
+
+			Made, Link = MakeFinConstruct(Mode, OnNext, OnTarget, A, Bit32BAnd(Bit32RShift(Call, 8), 0xFF) + RegisterBase + 1, Bit32RShift(Call, 24))
+		elseif Opcode == 93 then -- GETPRIVATEFIELD
+			Made, Link = MakeGetPrivateField(Mode, OnNext, OnTarget, A, A + 1, B + RegisterBase + 1, C + 1, Proto.Cells[C + 1] == true, Bit32BAnd(Aux, 0xFF), Bit32BTest(Aux, 0x100), Bit32BTest(Aux, 0x200))
+		elseif Opcode == 94 then -- SETPRIVATEFIELD
+			Made, Link = MakeSetPrivateField(Mode, OnNext, OnTarget, A, B + RegisterBase + 1, C + 1, Proto.Cells[C + 1] == true, Bit32BAnd(Aux, 0xFF))
 		else
 			Made, Link = MakeUnsupported(Opcode)
 		end
@@ -4596,4 +4873,5 @@ end
 return {
 	NewSettings = NewSettings,
 	Load = Load,
+	ClassLibrary = Classes.Library,
 }

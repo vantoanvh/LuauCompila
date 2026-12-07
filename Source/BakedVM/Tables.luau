@@ -26,6 +26,7 @@ const TableMove = table.move
 
 const RegisterBase = Runtime.RegisterBase
 const Unlinked = Runtime.Unlinked
+const Classes = Runtime.Classes
 
 type Store = Runtime.Store
 
@@ -34,6 +35,10 @@ type Registers = Runtime.Registers
 type Handler = Runtime.Handler
 
 type Linker = Runtime.Linker
+
+type Class = Runtime.Class
+
+type Site = Runtime.Site
 
 local LengthMaker: ((Mode: number, A: number, B: number, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
 
@@ -358,7 +363,33 @@ const function MakeSetTableN(Mode: number, A: number, B: number, Index: number, 
 	end, Link
 end
 
--- R(A)[K] = R(C).
+-- R(A) = the class Class, extending R(B) when HasSuper.
+const function MakeNewClass(Mode: number, A: number, B: number, Class: Class, IsOpen: boolean, HasSuper: boolean, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
+	local NextFn: Handler = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	const SlotA = A + RegisterBase + 1
+	const SlotB = B + RegisterBase + 1
+
+	if Mode == 1 then --// chained
+		return function(Stack: Registers): Handler?
+			Stack[SlotA] = Classes.Declare(Class, IsOpen, HasSuper, Stack[SlotB])
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	return function(Stack: Registers): Handler?
+		Stack[SlotA] = Classes.Declare(Class, IsOpen, HasSuper, Stack[SlotB])
+
+		return NextFn
+	end, Link
+end
+
+-- R(A).K = R(C), a public method of the class R(A).
 const function MakeNewClassMember(Mode: number, A: number, C: number, K: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	local NextFn: Handler = OnNext
 
@@ -371,14 +402,144 @@ const function MakeNewClassMember(Mode: number, A: number, C: number, K: any, On
 
 	if Mode == 1 then --// chained
 		return function(Stack: Registers): Handler?
-			Stack[SlotA][K] = Stack[SlotC]
+			Classes.AddMember(Stack[SlotA], K, Stack[SlotC])
 
 			return OnNext(Stack)
 		end, Unlinked
 	end
 
 	return function(Stack: Registers): Handler?
-		Stack[SlotA][K] = Stack[SlotC]
+		Classes.AddMember(Stack[SlotA], K, Stack[SlotC])
+
+		return NextFn
+	end, Link
+end
+
+-- Private method Index of the class R(A) = R(C).
+const function MakeNewPrivateMember(Mode: number, A: number, C: number, Index: number, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
+	local NextFn: Handler = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	const SlotA = A + RegisterBase + 1
+	const SlotC = C + RegisterBase + 1
+
+	if Mode == 1 then --// chained
+		return function(Stack: Registers): Handler?
+			Classes.AddPrivateMember(Stack[SlotA], Index, Stack[SlotC])
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	return function(Stack: Registers): Handler?
+		Classes.AddPrivateMember(Stack[SlotA], Index, Stack[SlotC])
+
+		return NextFn
+	end, Link
+end
+
+-- R(A) = a copy of Site's template, or an object when R(B) is a class whose default construction it matches.
+const function MakeConstruct(Mode: number, A: number, B: number, Site: Site, Template: Store, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
+	local NextFn: Handler = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	const SlotA = A + RegisterBase + 1
+	const SlotB = B + RegisterBase + 1
+
+	if Mode == 1 then --// chained
+		return function(Stack: Registers): Handler?
+			const Callee = Stack[SlotB]
+
+			Stack[SlotA] = if Typeof(Callee) == "userdata" then Classes.Construct(Callee, Site) else TableClone(Template)
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	return function(Stack: Registers): Handler?
+		const Callee = Stack[SlotB]
+
+		Stack[SlotA] = if Typeof(Callee) == "userdata" then Classes.Construct(Callee, Site) else TableClone(Template)
+
+		return NextFn
+	end, Link
+end
+
+-- R(A) = private field Offset of R(B), checked against the class U(C); R(A+1) = R(B) for a method call.
+const function MakeGetPrivateField(Mode: number, A: number, B: number, C: number, IsCell: boolean, Offset: number, IsStatic: boolean, IsNameCall: boolean, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
+	local NextFn: Handler = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	const SlotA = A + RegisterBase + 1
+	const SlotB = B + RegisterBase + 1
+	const IndexC = C + 1
+
+	if Mode == 1 then --// chained
+		return function(Stack: Registers): Handler?
+			const Object = Stack[SlotB]
+			const Captured = Stack[1][IndexC]
+			const Value = Classes.GetPrivate(Object, if IsCell then Captured[1][Captured[2]] else Captured, Offset, IsStatic)
+
+			if IsNameCall then
+				Stack[SlotA + 1] = Object
+			end
+
+			Stack[SlotA] = Value
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	return function(Stack: Registers): Handler?
+		const Object = Stack[SlotB]
+		const Captured = Stack[1][IndexC]
+		const Value = Classes.GetPrivate(Object, if IsCell then Captured[1][Captured[2]] else Captured, Offset, IsStatic)
+
+		if IsNameCall then
+			Stack[SlotA + 1] = Object
+		end
+
+		Stack[SlotA] = Value
+
+		return NextFn
+	end, Link
+end
+
+-- Private field Offset of R(B), checked against the class U(C), = R(A).
+const function MakeSetPrivateField(Mode: number, A: number, B: number, C: number, IsCell: boolean, Offset: number, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
+	local NextFn: Handler = OnNext
+
+	const function Link(LinkedNext: Handler, LinkedTarget: Handler)
+		NextFn = LinkedNext
+	end
+
+	const SlotA = A + RegisterBase + 1
+	const SlotB = B + RegisterBase + 1
+	const IndexC = C + 1
+
+	if Mode == 1 then --// chained
+		return function(Stack: Registers): Handler?
+			const Captured = Stack[1][IndexC]
+
+			Classes.SetPrivate(Stack[SlotB], if IsCell then Captured[1][Captured[2]] else Captured, Offset, Stack[SlotA])
+
+			return OnNext(Stack)
+		end, Unlinked
+	end
+
+	return function(Stack: Registers): Handler?
+		const Captured = Stack[1][IndexC]
+
+		Classes.SetPrivate(Stack[SlotB], if IsCell then Captured[1][Captured[2]] else Captured, Offset, Stack[SlotA])
 
 		return NextFn
 	end, Link
@@ -415,7 +576,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 			const Object = Stack[SlotB]
 			const Found = Object[Method]
 
-			if Found == nil then
+			if Found == nil and not Classes.IsObject(Object) then
 				Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 			end
 
@@ -430,7 +591,7 @@ const function MakeNameCall(Mode: number, A: number, B: number, Method: any, OnN
 		const Object = Stack[SlotB]
 		const Found = Object[Method]
 
-		if Found == nil then
+		if Found == nil and not Classes.IsObject(Object) then
 			Error(`attempt to call missing method '{Method}' of {Typeof(Object)}`)
 		end
 
@@ -599,7 +760,12 @@ return {
 	MakeSetTableKS = MakeSetTableKS,
 	MakeGetTableN = MakeGetTableN,
 	MakeSetTableN = MakeSetTableN,
+	MakeNewClass = MakeNewClass,
 	MakeNewClassMember = MakeNewClassMember,
+	MakeNewPrivateMember = MakeNewPrivateMember,
+	MakeConstruct = MakeConstruct,
+	MakeGetPrivateField = MakeGetPrivateField,
+	MakeSetPrivateField = MakeSetPrivateField,
 	MakeNameCall = MakeNameCall,
 	MakeNewTableEmpty = MakeNewTableEmpty,
 	MakeNewTable = MakeNewTable,

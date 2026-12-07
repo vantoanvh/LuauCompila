@@ -4,8 +4,8 @@
 --[[
 	Builds the scripts under Tests/Corpus: `lute run Tools/BuildCorpus.luau` from the repository root.
 
-	Snippets are the string literals of upstream's compiler tests that the reference compiles, and every string
-	literal of its parser tests. Broken scripts come from BrokenScripts.
+	Snippets are the string literals of upstream's compiler tests that the reference parses, with or without
+	user-defined classes, and every string literal of its parser tests. Broken scripts come from BrokenScripts.
 
 	Side Effects
 		Replaces the directories it builds.
@@ -44,6 +44,13 @@ const function GetDigest(Contents: string): string
 	end
 
 	return table.concat(Parts)
+end
+
+--// whether the reference compiles a script or rejects it only after parsing
+const function IsCompilerInput(Literal: string, Arguments: { string }): boolean
+	const Answer = RunReference(ScratchPath, Literal, Arguments)
+
+	return Answer.Succeeded or string.find(Answer.Output, "): CompileError: ", 1, true) ~= nil
 end
 
 --// creates the directory, or empties it of the files a previous build left
@@ -158,7 +165,7 @@ const function ExtractLiterals(Text: string): { string }
 	return Literals
 end
 
-const function BuildSnippets(Name: string, OnlyCompiling: boolean)
+const function BuildSnippets(Name: string, OnlyCompilerInputs: boolean)
 	const Text = string.gsub(Corpus.ReadFile(`Reference/luau/tests/{Name}.test.cpp`), "\r\n", "\n")
 	const Directory = `{Root}/Snippets/{Name}`
 	const Seen: { [string]: boolean } = {}
@@ -175,10 +182,10 @@ const function BuildSnippets(Name: string, OnlyCompiling: boolean)
 
 		Seen[Digest] = true
 
-		if OnlyCompiling then
+		if OnlyCompilerInputs then
 			Corpus.WriteFile(ScratchPath, Literal)
 
-			if not RunReference(ScratchPath, Literal, { "--binary" }).Succeeded then
+			if not IsCompilerInput(Literal, { "--binary" }) and not IsCompilerInput(Literal, { "--binary", Corpus.ClassesFlag }) then
 				continue
 			end
 		end

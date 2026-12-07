@@ -154,6 +154,19 @@ const function Disassemble(Bytecode: buffer): string
 				Text = `closure {ReadVarInt()}`
 			elseif Tag == 7 then
 				Text = `vector {ReadHex(16)}`
+			elseif Tag == 10 then
+				const Name = ReadVarInt()
+				const PrivateFields = ReadByte()
+				const PrivateMethods = ReadByte()
+				const Properties = ReadVarInt()
+				const Methods = ReadVarInt()
+				const Names: { string } = {}
+
+				for _ = 1, Properties - PrivateFields + Methods - PrivateMethods do
+					table.insert(Names, tostring(ReadVarInt()))
+				end
+
+				Text = `class {Name} private fields {PrivateFields} private methods {PrivateMethods} properties {Properties} methods {Methods}: {table.concat(Names, " ")}`
 			elseif Tag == 11 then
 				Text = `double vector {ReadHex(32)}`
 			else

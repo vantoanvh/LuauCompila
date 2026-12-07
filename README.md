@@ -35,7 +35,7 @@ print(Main("world")) --> hello world
 
 `Compile(Source: string, Options?): buffer`
 
-Produces version 14 bytecode and supports the same options as `luau-compile`.
+Produces version 14 bytecode and supports the same options as `luau-compile`. `userDefinedClasses` enables upstream's experimental classes and produces version 100.
 
 | Option | Default |
 |---|---|
@@ -43,6 +43,7 @@ Produces version 14 bytecode and supports the same options as `luau-compile`.
 | `debugLevel` | 1 |
 | `typeInfoLevel` | 0 |
 | `vectorLib`, `vectorCtor`, `vectorType` | nil |
+| `userDefinedClasses` | false |
 
 Supports `--!optimize` and `--!native`. Compilation errors match upstream's first error, formatted as `(line,column): Kind: message`.
 
@@ -53,17 +54,20 @@ Both interpreters share the same API:
 - `Load(Bytecode, Env, Settings?)` — returns the main function and a `Close` function that stops running loops.
 - `NewSettings()` — returns the vector constructor and size settings.
 
-Supports bytecode versions 3-14. Closures are native Luau functions, so recursion, coroutines and `pcall` work naturally.
+Supports bytecode versions 3-14 and 100. Closures are native Luau functions, so recursion, coroutines and `pcall` work naturally.
+
+To run classes, add the library to `Env`: `Env.class = VM.ClassLibrary` (or `BakedVM.ClassLibrary`).
 
 ### Limitations
 
-- No type checking, native code generation or experimental classes.
+- No type checking or native code generation.
 - Compiler flags are fixed to upstream's 0.749 CLI defaults.
 - Source files must be smaller than 16 MB.
 - No debugging hooks, breakpoints or coverage.
 - Runtime errors and `debug` functions reference interpreter frames.
 - Table iteration order and some floating-point constants may differ from upstream.
-- Multiple exported functions are emitted in declaration order.
+- Multiple exported functions and classes are emitted in declaration order.
+- Classes differ from stock Luau: `type` and `typeof` give `"userdata"`, some error messages and `getmetatable` results differ, constructors can yield, and redeclaring a class does not update the metamethods of existing objects.
 
 ## Benchmarks
 
@@ -117,6 +121,8 @@ Run interpreter tests against stock Luau, Fiu, VM and BakedVM:
 lute run Tests/VM/Run.luau
 ```
 
+Class tests use the Luau 0.749 CLI, downloaded by the benchmark setup, instead of Fiu.
+
 To compare the compiler against upstream, build Luau 0.749:
 
 ```sh
@@ -130,6 +136,7 @@ Then run:
 ```sh
 lute run Tools/Compare.luau
 lute run Tools/Compare.luau --parse
+lute run Tools/Compare.luau --classes
 ```
 
 Other development tools:

@@ -7,6 +7,7 @@
 	Every case runs on the stock Luau VM as the reference, then on each engine under each configuration (engine settings and
 	Source/Compiler options); return values, error messages, and error lines must match. Engine API tests run too, then
 	opcode coverage of the compiler output across the compile profiles is reported.
+	Class cases take their reference from the stock Luau command line instead (Engines.RunStock) and skip engines without classes.
 
 	Paradigm
 		The coordinator process spawns one worker process per shard (`--shard I N`); a worker takes every Nth case and API test,
@@ -19,7 +20,6 @@
 const Process = require("@lute/process")
 const System = require("@lute/system")
 const Task = require("@lute/task")
-const Fiu = require("./Fiu")
 const Api = require("./Api")
 const Cases = require("./Cases")
 const Compile = require("./Compiler")
@@ -27,6 +27,8 @@ const Describe = require("./Describe")
 const Engines = require("./Engines")
 const NewEnvironment = require("./Environment")
 const Opcodes = require("./Opcodes")
+const Types = require("./Types")
+const Disassemble = require("../../Tools/Disassemble")
 
 type Packed = { n: number, [number]: unknown }
 
@@ -65,24 +67,20 @@ const Excluded: { [string]: string } = {
 	GETUDATAKS = "runtime-only rewrite of GETTABLEKS",
 	SETUDATAKS = "runtime-only rewrite of SETTABLEKS",
 	NAMECALLUDATA = "runtime-only rewrite of NAMECALL",
-	NEWCLASSMEMBER = "experimental classes",
-	NEWCLASS = "experimental classes",
-	CONSTRUCT = "experimental classes",
-	FINCONSTRUCT = "experimental classes",
 }
 
 const function Selected(Name: string): boolean
 	return Filter == nil or string.find(Name, Filter :: string, 1, true) ~= nil
 end
 
-const function Execute(Engine: Engines.Engine, Config: Engines.Configuration, Source: string, Arguments: { unknown }): Packed
-	const Loaded, Entry = pcall(Engine.Load, Source, NewEnvironment(), Config)
+const function Execute(Engine: Engines.Engine, Config: Engines.Configuration, Case: Types.Case): Packed
+	const Loaded, Entry = pcall(Engine.Load, Case.Source, NewEnvironment(), Config, Case.Classes == true)
 
 	if not Loaded then
 		return table.pack(false :: unknown, `load failed: {Entry}`)
 	end
 
-	return table.pack(pcall(Entry :: (...unknown) -> ...unknown, table.unpack(Arguments)))
+	return table.pack(pcall(Entry :: (...unknown) -> ...unknown, table.unpack(Case.Arguments or {})))
 end
 
 const function Outcome(Engine: Engines.Engine, Result: Packed): (string, number?)
@@ -136,17 +134,23 @@ const function RunShard(Slice: number, Count: number)
 			continue
 		end
 
-		const Arguments = Case.Arguments or {}
-		const Expected = Execute(Engines.Reference, Engines.Configurations[1], Case.Source, Arguments)
-		const ExpectedText, ExpectedLine = Outcome(Engines.Reference, Expected)
+		assert(not (Case.Classes and Case.Arguments), `class case {Case.Name} cannot take arguments`)
+
+		local ExpectedText: string, ExpectedLine: number?
+
+		if Case.Classes then
+			ExpectedText, ExpectedLine = Engines.RunStock(Case.Name, Case.Source)
+		else
+			ExpectedText, ExpectedLine = Outcome(Engines.Reference, Execute(Engines.Reference, Engines.Configurations[1], Case))
+		end
 
 		for _, Subject in Engines.Subjects do
 			for _, Config in Engines.Configurations do
-				if (Case.DefaultCompileOnly and Config.Compile ~= nil) or not Subject.Supports(Config) then
+				if (Case.DefaultCompileOnly and Config.Compile ~= nil) or (Case.Classes and not Subject.Classes) or not Subject.Supports(Config) then
 					continue
 				end
 
-				const Actual = Execute(Subject, Config, Case.Source, Arguments)
+				const Actual = Execute(Subject, Config, Case)
 				const ActualText, ActualLine = Outcome(Subject, Actual)
 				const LineMismatch = Config.Compile == nil and ExpectedLine ~= nil and ActualLine ~= nil and ExpectedLine ~= ActualLine
 
@@ -174,7 +178,6 @@ const function RunShard(Slice: number, Count: number)
 	end
 
 	const Used: { [string]: boolean } = {}
-	const Settings = Engines.NewFiuSettings({}, Engines.Configurations[1])
 
 	for Index, Case in Cases do
 		if Assigned[Index] ~= Slice or not Selected(Case.Name) then
@@ -187,12 +190,10 @@ const function RunShard(Slice: number, Count: number)
 				break
 			end
 
-			const Module = Fiu.Deserialize(Compile(Case.Source, Config.Compile), Settings)
+			const Listing = Disassemble(buffer.fromstring(Compile(Case.Source, Config.Compile, Case.Classes)))
 
-			for _, Proto in Module.ProtoList do
-				for _, Inst in Proto.Code do
-					Used[Inst.OpName] = true
-				end
+			for Name in string.gmatch(Listing, "\n  %d+ %[[^%]]*%] ([%u%d_]+) A=") do
+				Used[Name] = true
 			end
 		end
 	end

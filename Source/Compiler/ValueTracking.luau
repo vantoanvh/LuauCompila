@@ -29,6 +29,10 @@ const StatFunction = 50
 const StatLocalFunction = 51
 const FirstCompound = 54
 const TypeReference = 62
+const StatClass = 76
+
+--// class declaration modifiers, see `Syntax`
+const DeclareNone = 0
 
 -- from ValueTracking.h:Global
 const GlobalWritten = 2
@@ -77,6 +81,7 @@ const function TrackValues(
 )
 	const LocalExported = Tree.localExported
 	const Records = Tree.functionRecords
+	const Classes = Tree.classes
 	const Strings = Tree.strings
 	const Nodes = Tree.nodes
 	const Lists = Tree.lists
@@ -225,6 +230,24 @@ const function TrackValues(
 			Assign(Data.y)
 			Outside = Offered
 			Walk(Data.z)
+
+			return false
+		elseif Kind == StatClass then
+			const Class = Classes[Data.y]
+
+			if Class.modifier == DeclareNone then
+				Assign(Class.nameExpr)
+			end
+
+			if Class.super ~= 0 then
+				Walk(Class.super)
+			end
+
+			for _, Member in Class.members do
+				if Member.func ~= 0 then
+					Walk(Member.func)
+				end
+			end
 
 			return false
 		end
