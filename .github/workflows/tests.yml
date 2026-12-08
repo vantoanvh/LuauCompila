@@ -51,7 +51,8 @@ jobs:
 
       - name: Compiler matches upstream
         run: |
-          lute run Tools/Compare.luau
-          lute run Tools/Compare.luau --parse
-          lute run Tools/Compare.luau --classes
-          lute run Tools/Compare.luau --parse --classes
+          workers=$(nproc)
+          lute run Tools/Compare.luau --workers "$workers"
+          lute run Tools/Compare.luau --workers "$workers" --parse
+          lute run Tools/Compare.luau --workers "$workers" --classes
+          lute run Tools/Compare.luau --workers "$workers" --parse --classes
