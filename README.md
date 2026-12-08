@@ -11,18 +11,19 @@ Developed and tested using [lute](https://github.com/luau-lang/lute) 1.0.1.
 ## Usage
 
 ```luau
-local Compile = require("./Source/Compiler")
-local VM = require("./Source/VM")
+local LuauCompila = require("./Source")
 
-local Bytecode = Compile("return `hello {if ... then true else false}`", {
+local Bytecode = LuauCompila.Compile("return `hello {...}`", {
     optimizationLevel = 2,
 })
 
-local Main, Close = VM.Load(Bytecode, {})
+local Main, Close = LuauCompila.VM.Load(Bytecode, {})
 print(Main("world")) --> hello world
 ```
 
-BakedVM works the same way:
+In Roblox, `Source` is the `LuauCompila` ModuleScript: `require(ReplicatedStorage.LuauCompila)`.
+
+BakedVM works the same way as VM, and is required on its own:
 
 ```luau
 local BakedVM = require("./Source/BakedVM")
@@ -104,6 +105,7 @@ Results can vary by around 20% between runs.
 
 | Path | Contents |
 |---|---|
+| `Source/init.luau` | Entry point: `Compile` and `VM` |
 | `Source/Ast` | Lexer and parser |
 | `Source/Compiler` | Compiler |
 | `Source/VM.luau` | Interpreter |
