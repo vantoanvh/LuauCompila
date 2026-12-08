@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LUTE_VERSION: v1.0.1-nightly.20261120
+  LUAU_VERSION: "0.749"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install lute
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/lute.zip" "https://github.com/luau-lang/lute/releases/download/$LUTE_VERSION/lute-linux-x86_64.zip"
+          unzip -q "$RUNNER_TEMP/lute.zip" -d "$RUNNER_TEMP/lute"
+          chmod +x "$RUNNER_TEMP/lute/lute"
+          echo "$RUNNER_TEMP/lute" >> "$GITHUB_PATH"
+
+      - name: Download the Luau CLI for the class tests
+        run: node Benchmarks/Run.mjs --setup-only --rivals fiu
+
+      - name: Interpreter tests
+        run: lute run Tests/VM/Run.luau
+
+      - name: BakedVM is up to date
+        run: |
+          lute run Tools/BakeVM.luau
+          changes=$(git status --porcelain Source/BakedVM)
+          echo "$changes"
+          test -z "$changes"
+
+      - name: Build upstream luau-compile
+        run: |
+          git clone --depth 1 --branch "$LUAU_VERSION" https://github.com/luau-lang/luau Reference/luau
+          cmake -S Reference/luau -B Reference/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build Reference/build --target Luau.Compile.CLI --parallel
+
+      - name: Compiler matches upstream
+        run: |
+          lute run Tools/Compare.luau
+          lute run Tools/Compare.luau --parse
+          lute run Tools/Compare.luau --classes
+          lute run Tools/Compare.luau --parse --classes
