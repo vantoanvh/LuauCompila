@@ -6,8 +6,9 @@
 	Run from the repository root: `lute run Tools/BakeVM.luau`.
 
 	Output
-		Source/BakedVM/init.luau holds the loader, decoder and closure factories; Runtime.luau the types and helpers every module
-		shares; the remaining modules hold the handler families, grouped so each module stays small enough for the type checker.
+		Source/BakedVM/init.luau holds the loader and decoder; Factories.luau the closure factories; Runtime.luau the types and helpers
+		every module shares; the remaining modules hold the handler families, grouped so each module stays small enough for the type
+		checker. Every file fits in a Studio script.
 
 	Design Notes
 		Every handler family is written once below as a template. The generator emits one Make function per family holding a
@@ -43,6 +44,8 @@ type Family = {
 	Locals: { string },
 	Distinct: { { string } },
 	Body: string,
+	--// first-operand values per variant block, set when the variants are emitted
+	Block: number,
 }
 
 type Module = {
@@ -308,6 +311,7 @@ type VariantBlock = {
 	Module: string,
 	Label: string,
 	Lines: { string },
+	Characters: number,
 }
 
 type VariantPack = {
@@ -315,6 +319,7 @@ type VariantPack = {
 	Name: string,
 	Labels: { string },
 	Lines: { string },
+	Characters: number,
 }
 
 -- Baked handlers per variant block: a family's baked copies are split into blocks of first-operand values, and a block is only
@@ -322,6 +327,11 @@ type VariantPack = {
 -- into variant files of about PackLines lines.
 const VariantsPerFile = 288
 const PackLines = 3000
+
+-- Studio refuses a script source longer than MaxScriptCharacters. Blocks and packs stay within MaxPackCharacters, which leaves
+-- room for the header WriteModule adds.
+const MaxScriptCharacters = 200000
+const MaxPackCharacters = 190000
 
 local Output: { string } = {}
 const Families: { Family } = {}
@@ -383,6 +393,7 @@ const function Define(Name: string, Doc: string, Operands: { Operand }, Params: 
 		Locals = Locals or {},
 		Distinct = Distinct or {},
 		Body = Body,
+		Block = 0,
 	}
 
 	table.insert(Families, Defined)
@@ -798,6 +809,13 @@ const function Collect(Emit: () -> ()): { string }
 	return Lines
 end
 
+-- The length of a script as a checkout with CRLF line endings stores it.
+const function ScriptLength(Text: string): number
+	const _, Newlines = string.gsub(Text, "\n", "\n")
+
+	return #Text + Newlines
+end
+
 -- How many values of a family's first operand one variant block covers, so each block holds about VariantsPerFile handlers.
 const function BlockSizeOf(Family: Family): number
 	local Below = 1
@@ -816,7 +834,7 @@ end
 -- when the family is split into several blocks (AddR0ToR1).
 const function BlockLabel(Family: Family, Low: number): string
 	const First = Family.Operands[1]
-	const Block = BlockSizeOf(Family)
+	const Block = Family.Block
 	const High = math.min(Low + Block, First.Range) - 1
 
 	if Block >= First.Range then
@@ -829,45 +847,67 @@ const function BlockLabel(Family: Family, Low: number): string
 end
 
 -- Collects the variant blocks of a baked family: each block is a maker with the baked tree for one block of first-operand values.
+-- The block size is halved until every block fits in one script.
 const function EmitVariants(Family: Family)
 	const First = Family.Operands[1]
-	const Block = BlockSizeOf(Family)
 
-	for Low = 0, First.Range - 1, Block do
-		const Label = BlockLabel(Family, Low)
-		const High = math.min(Low + Block, First.Range) - 1
-		const Saved = Output
-		local Values: string? = nil
+	Family.Block = math.min(BlockSizeOf(Family), First.Range)
 
-		if Block < First.Range then
-			Values = if High == Low then `{First.Name} = {Low}` else `{First.Name} = {Low} to {High}`
+	while true do
+		const Blocks: { VariantBlock } = {}
+		const Block = Family.Block
+		local Largest = 0
+
+		for Low = 0, First.Range - 1, Block do
+			const Label = BlockLabel(Family, Low)
+			const High = math.min(Low + Block, First.Range) - 1
+			local Values: string? = nil
+
+			if Block < First.Range then
+				Values = if High == Low then `{First.Name} = {Low}` else `{First.Name} = {Low} to {High}`
+			end
+
+			const Lines = Collect(function()
+				Push(`-- {Sentence(RenderDoc(Family, nil))}, baked for {RangesOf(Family, Values)}: one copy per operand combination.`)
+				Push(`const function Make{Label}({table.concat(ArgumentsOf(Family), ", ")}): (Handler, Linker)`)
+				EmitLinkage(
+					Family,
+					Collect(function()
+						EmitTree(Family, "\t", 1, ValuesOf(Family, 1, Low, math.min(Low + Block, First.Range), {}), {})
+					end)
+				)
+				Push("end")
+				Push("")
+			end)
+			const Characters = ScriptLength(table.concat(Lines, "\n"))
+
+			Largest = math.max(Largest, Characters)
+			table.insert(Blocks, { Module = Family.Module, Label = Label, Lines = Lines, Characters = Characters })
 		end
 
-		Output = {}
-		Push(`-- {Sentence(RenderDoc(Family, nil))}, baked for {RangesOf(Family, Values)}: one copy per operand combination.`)
-		Push(`const function Make{Label}({table.concat(ArgumentsOf(Family), ", ")}): (Handler, Linker)`)
-		EmitLinkage(
-			Family,
-			Collect(function()
-				EmitTree(Family, "\t", 1, ValuesOf(Family, 1, Low, math.min(Low + Block, First.Range), {}), {})
-			end)
-		)
-		Push("end")
-		Push("")
-		table.insert(VariantBlocks, { Module = Family.Module, Label = Label, Lines = Output })
-		Output = Saved
+		if Largest <= MaxPackCharacters then
+			for _, Emitted in Blocks do
+				table.insert(VariantBlocks, Emitted)
+			end
+
+			return
+		end
+
+		assert(Block > 1, `a variant block of {Family.Name} cannot fit in one script`)
+		Family.Block = Block // 2
 	end
 end
 
--- Packs each module's variant blocks, in order, into files of about PackLines lines, named after the blocks they hold.
+-- Packs each module's variant blocks, in order, into files of about PackLines lines that fit in a script, named after the blocks
+-- they hold.
 const function PackVariants()
 	for _, Module in Modules do
 		local Current: VariantPack? = nil
 
 		for _, Block in VariantBlocks do
 			if Block.Module == Module.Name then
-				if Current == nil or (#Current.Lines > 0 and #Current.Lines + #Block.Lines > PackLines) then
-					const Created: VariantPack = { Module = Module.Name, Name = "", Labels = {}, Lines = {} }
+				if Current == nil or #Current.Lines + #Block.Lines > PackLines or Current.Characters + Block.Characters > MaxPackCharacters then
+					const Created: VariantPack = { Module = Module.Name, Name = "", Labels = {}, Lines = {}, Characters = 0 }
 
 					table.insert(VariantPacks, Created)
 					Current = Created
@@ -877,6 +917,7 @@ const function PackVariants()
 
 				table.insert(Pack.Labels, Block.Label)
 				PackOf[Block.Label] = Pack
+				Pack.Characters += Block.Characters
 
 				for _, Line in Block.Lines do
 					table.insert(Pack.Lines, Line)
@@ -895,7 +936,7 @@ end
 -- Emits the loader that requires the variant file for a first-operand value on first use and caches its maker.
 const function EmitLoader(Family: Family, MakerType: string)
 	const First = Family.Operands[1]
-	const Block = BlockSizeOf(Family)
+	const Block = Family.Block
 
 	const function RequireOf(Low: number): string
 		const Label = BlockLabel(Family, Low * Block)
@@ -1014,7 +1055,7 @@ const function EmitFamily(Family: Family)
 	end
 
 	if Baked then
-		const Single = BlockSizeOf(Family) >= Family.Operands[1].Range
+		const Single = Family.Block >= Family.Operands[1].Range
 
 		Push(`\tif {table.concat(Guards, " and ")} then`)
 		Push(`\t\treturn Load{Family.Name}({if Single then "" else Family.Operands[1].Name})({table.concat(Names, ", ")})`)
@@ -2232,7 +2273,8 @@ const InitDocumentation = [==[
 		Errors propagate unwrapped with host positions; there are no hooks, no error wrapper, and no per-instruction bookkeeping.
 		Close() relinks every backward edge, including the call of a host loop's body, to a handler that ends the function, so loops
 		stop at their next iteration without any per-iteration check; a generic-for loop still calls its iterator once more first.
-		The handler families live in sibling modules generated from one template each; this module decodes and links them.]==]
+		The handler families live in sibling modules generated from one template each, and the closure factories in Factories.luau;
+		this module decodes and links them.]==]
 
 const RuntimeSource = [==[
 --!optimize 2
@@ -3561,6 +3603,18 @@ const function InlineLabels(Source: string): string
 	return `{table.concat(Lines, "\n")}\n`
 end
 
+-- Writes one script of the output, which must be short enough for Studio.
+const function WriteScript(Name: string, Source: string)
+	const Text = InlineLabels(Source)
+
+	assert(ScriptLength(Text) <= MaxScriptCharacters, `{Name}.luau is longer than a Studio script can be`)
+
+	const Handle = Fs.open(`{OutputDirectory}/{Name}.luau`, "w")
+
+	Fs.write(Handle, Text)
+	Fs.close(Handle)
+end
+
 -- Writes one module: header, requires, the aliases, runtime imports and types its body uses, then the body.
 const function WriteModule(Name: string, Documentation: string, Requires: { string }, Body: string)
 	const Lines: { string } = { "--!optimize 2", "--!strict", "", "--[[", GeneratedNote, "", Documentation, "]]", "" }
@@ -3616,10 +3670,7 @@ const function WriteModule(Name: string, Documentation: string, Requires: { stri
 		table.insert(Lines, Line)
 	end
 
-	const Handle = Fs.open(`{OutputDirectory}/{Name}.luau`, "w")
-
-	Fs.write(Handle, InlineLabels(`{table.concat(Lines, "\n")}\n{Body}`))
-	Fs.close(Handle)
+	WriteScript(Name, `{table.concat(Lines, "\n")}\n{Body}`)
 end
 
 for _, Directory in { OutputDirectory, `{OutputDirectory}/Variants` } do
@@ -3628,12 +3679,14 @@ for _, Directory in { OutputDirectory, `{OutputDirectory}/Variants` } do
 	end
 end
 
-do
-	const Handle = Fs.open(`{OutputDirectory}/Runtime.luau`, "w")
-
-	Fs.write(Handle, InlineLabels(RuntimeSource))
-	Fs.close(Handle)
+--// variant file names follow their contents, so the files of an earlier run are removed
+for _, Folder in Fs.listdir(`{OutputDirectory}/Variants`) do
+	for _, Entry in Fs.listdir(`{OutputDirectory}/Variants/{Folder.name}`) do
+		Fs.remove(`{OutputDirectory}/Variants/{Folder.name}/{Entry.name}`)
+	end
 end
+
+WriteScript("Runtime", RuntimeSource)
 
 const InitRequires: { string } = { `const Runtime = require("@self/Runtime")` }
 local Footered = Footer
@@ -3690,6 +3743,13 @@ for _, Module in Modules do
 end
 
 Output = {}
+EmitMakeFactory()
+Push("return MakeFactory")
+Push("")
+WriteModule("Factories", "\tCreates the closure factories of decoded protos; init.luau describes the handler protocol.", { `const Runtime = require("./Runtime")` }, table.concat(Output, "\n"))
+table.insert(InitRequires, `const MakeFactory = require("@self/Factories")`)
+
+Output = {}
 
 Push("-- NAMECALL + CALL pairs are fused when the call passes at most this many arguments after the object.")
 Push(`const MaxMethodArgs = {MaxMethodArgs}`)
@@ -3700,7 +3760,6 @@ for Line in string.gmatch(InitPrelude, "(.-)\n") do
 end
 
 Push("")
-EmitMakeFactory()
 EmitMakeCall()
 EmitMakeMethod()
 EmitBuiltinRouter()
@@ -3731,4 +3790,4 @@ for _, Pack in VariantPacks do
 	WriteModule(`Variants/{Pack.Module}/{Pack.Name}`, Documentation, { "const Runtime = require(\"../../Runtime\")" }, Body)
 end
 
-print(`wrote {OutputDirectory}: {#Modules + 2} modules, {#VariantPacks} variant files, {#Families} handler families`)
+print(`wrote {OutputDirectory}: {#Modules + 3} modules, {#VariantPacks} variant files, {#Families} handler families`)

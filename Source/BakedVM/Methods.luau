@@ -32,12 +32,21 @@ type Handler = Runtime.Handler
 
 type Linker = Runtime.Linker
 
-local Method0x0Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method0x0Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod0x0(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method0x0Maker or require("./Variants/Methods/Method0x0")
+const function LoadMethod0x0(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method0x0Variants[Index]
 
-	Method0x0Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method0x0R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method0x0R8ToR15")
+		end
+
+		Method0x0Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -46,7 +55,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod0x0(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod0x0()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod0x0(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -86,12 +95,21 @@ const function MakeMethod0x0(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method0x1Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method0x1Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod0x1(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method0x1Maker or require("./Variants/Methods/Method0x1")
+const function LoadMethod0x1(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method0x1Variants[Index]
 
-	Method0x1Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method0x1R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method0x1R8ToR15")
+		end
+
+		Method0x1Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -100,7 +118,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod0x1(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod0x1()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod0x1(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -269,12 +287,21 @@ const function MakeMethod0x3(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method0xManyMaker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method0xManyVariants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod0xMany(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method0xManyMaker or require("./Variants/Methods/Method0xMany")
+const function LoadMethod0xMany(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method0xManyVariants[Index]
 
-	Method0xManyMaker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method0xManyR0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method0xManyR8ToR15")
+		end
+
+		Method0xManyVariants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -283,7 +310,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod0xMany(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod0xMany()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod0xMany(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -324,12 +351,21 @@ const function MakeMethod0xMany(Mode: number, A: number, B: number, Method: any,
 	end, Link
 end
 
-local Method1x0Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method1x0Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod1x0(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method1x0Maker or require("./Variants/Methods/Method1x0")
+const function LoadMethod1x0(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method1x0Variants[Index]
 
-	Method1x0Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method1x0R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method1x0R8ToR15")
+		end
+
+		Method1x0Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -338,7 +374,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod1x0(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod1x0()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod1x0(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -379,12 +415,21 @@ const function MakeMethod1x0(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method1x1Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method1x1Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod1x1(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method1x1Maker or require("./Variants/Methods/Method1x1")
+const function LoadMethod1x1(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method1x1Variants[Index]
 
-	Method1x1Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method1x1R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method1x1R8ToR15")
+		end
+
+		Method1x1Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -393,7 +438,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod1x1(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod1x1()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod1x1(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -562,12 +607,21 @@ const function MakeMethod1x3(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method1xManyMaker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method1xManyVariants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod1xMany(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method1xManyMaker or require("./Variants/Methods/Method1xMany")
+const function LoadMethod1xMany(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method1xManyVariants[Index]
 
-	Method1xManyMaker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method1xManyR0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method1xManyR8ToR15")
+		end
+
+		Method1xManyVariants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -576,7 +630,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod1xMany(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod1xMany()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod1xMany(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -617,12 +671,21 @@ const function MakeMethod1xMany(Mode: number, A: number, B: number, Method: any,
 	end, Link
 end
 
-local Method2x0Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method2x0Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod2x0(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method2x0Maker or require("./Variants/Methods/Method2x0")
+const function LoadMethod2x0(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method2x0Variants[Index]
 
-	Method2x0Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method2x0R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method2x0R8ToR15")
+		end
+
+		Method2x0Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -631,7 +694,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod2x0(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod2x0()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod2x0(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -672,12 +735,21 @@ const function MakeMethod2x0(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method2x1Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method2x1Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod2x1(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method2x1Maker or require("./Variants/Methods/Method2x1")
+const function LoadMethod2x1(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method2x1Variants[Index]
 
-	Method2x1Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method2x1R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method2x1R8ToR15")
+		end
+
+		Method2x1Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -686,7 +758,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod2x1(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod2x1()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod2x1(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -855,12 +927,21 @@ const function MakeMethod2x3(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method2xManyMaker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method2xManyVariants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod2xMany(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method2xManyMaker or require("./Variants/Methods/Method2xMany")
+const function LoadMethod2xMany(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method2xManyVariants[Index]
 
-	Method2xManyMaker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method2xManyR0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method2xManyR8ToR15")
+		end
+
+		Method2xManyVariants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -869,7 +950,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod2xMany(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod2xMany()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod2xMany(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -910,12 +991,21 @@ const function MakeMethod2xMany(Mode: number, A: number, B: number, Method: any,
 	end, Link
 end
 
-local Method3x0Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method3x0Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod3x0(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method3x0Maker or require("./Variants/Methods/Method3x0")
+const function LoadMethod3x0(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method3x0Variants[Index]
 
-	Method3x0Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method3x0R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method3x0R8ToR15")
+		end
+
+		Method3x0Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -924,7 +1014,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod3x0(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod3x0()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod3x0(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -965,12 +1055,21 @@ const function MakeMethod3x0(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method3x1Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method3x1Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod3x1(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method3x1Maker or require("./Variants/Methods/Method3x1")
+const function LoadMethod3x1(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method3x1Variants[Index]
 
-	Method3x1Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method3x1R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method3x1R8ToR15")
+		end
+
+		Method3x1Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -979,7 +1078,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod3x1(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod3x1()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod3x1(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -1148,12 +1247,21 @@ const function MakeMethod3x3(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method3xManyMaker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method3xManyVariants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod3xMany(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method3xManyMaker or require("./Variants/Methods/Method3xMany")
+const function LoadMethod3xMany(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method3xManyVariants[Index]
 
-	Method3xManyMaker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method3xManyR0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method3xManyR8ToR15")
+		end
+
+		Method3xManyVariants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -1162,7 +1270,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod3xMany(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod3xMany()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod3xMany(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -1203,12 +1311,21 @@ const function MakeMethod3xMany(Mode: number, A: number, B: number, Method: any,
 	end, Link
 end
 
-local Method4x0Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method4x0Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod4x0(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method4x0Maker or require("./Variants/Methods/Method4x0")
+const function LoadMethod4x0(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method4x0Variants[Index]
 
-	Method4x0Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method4x0R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method4x0R8ToR15")
+		end
+
+		Method4x0Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -1217,7 +1334,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod4x0(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod4x0()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod4x0(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -1258,12 +1375,21 @@ const function MakeMethod4x0(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method4x1Maker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method4x1Variants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod4x1(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method4x1Maker or require("./Variants/Methods/Method4x1")
+const function LoadMethod4x1(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method4x1Variants[Index]
 
-	Method4x1Maker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method4x1R0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method4x1R8ToR15")
+		end
+
+		Method4x1Variants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -1272,7 +1398,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod4x1(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod4x1()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod4x1(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
@@ -1441,12 +1567,21 @@ const function MakeMethod4x3(Mode: number, A: number, B: number, Method: any, On
 	end, Link
 end
 
-local Method4xManyMaker: ((Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker))? = nil
+const Method4xManyVariants: { [number]: (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker) } = {}
 
-const function LoadMethod4xMany(): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
-	const Maker = Method4xManyMaker or require("./Variants/Methods/Method4xMany")
+const function LoadMethod4xMany(A: number): (Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler) -> (Handler, Linker)
+	const Index = A // 8
+	local Maker = Method4xManyVariants[Index]
 
-	Method4xManyMaker = Maker
+	if Maker == nil then
+		if Index == 0 then
+			Maker = require("./Variants/Methods/Method4xManyR0ToR7")
+		else
+			Maker = require("./Variants/Methods/Method4xManyR8ToR15")
+		end
+
+		Method4xManyVariants[Index] = Maker
+	end
 
 	return Maker
 end
@@ -1455,7 +1590,7 @@ end
 -- Baked copies (A, B < 16) load from Variants/Methods on first use; other operands run the generic copy below.
 const function MakeMethod4xMany(Mode: number, A: number, B: number, Method: any, OnNext: Handler, OnTarget: Handler): (Handler, Linker)
 	if A < 16 and B < 16 then
-		return LoadMethod4xMany()(Mode, A, B, Method, OnNext, OnTarget)
+		return LoadMethod4xMany(A)(Mode, A, B, Method, OnNext, OnTarget)
 	end
 
 	local NextFn: Handler = OnNext
