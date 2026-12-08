@@ -43,11 +43,22 @@ jobs:
           echo "$changes"
           test -z "$changes"
 
-      - name: Build upstream luau-compile
+      # luau-compile and its cached answers; an answer is keyed by compiler, arguments and script, so none can go stale
+      - uses: actions/cache@v6
+        with:
+          path: |
+            Reference/build/luau-compile
+            .cache/Reference
+          key: upstream-${{ env.LUAU_VERSION }}-${{ hashFiles('Tests/Corpus/**', 'Tools/Corpus.luau') }}
+          restore-keys: upstream-${{ env.LUAU_VERSION }}-
+
+      - name: Get upstream Luau and build luau-compile
         run: |
           git clone --depth 1 --branch "$LUAU_VERSION" https://github.com/luau-lang/luau Reference/luau
-          cmake -S Reference/luau -B Reference/build -DCMAKE_BUILD_TYPE=Release
-          cmake --build Reference/build --target Luau.Compile.CLI --parallel
+          if [ ! -x Reference/build/luau-compile ]; then
+            cmake -S Reference/luau -B Reference/build -DCMAKE_BUILD_TYPE=Release
+            cmake --build Reference/build --target Luau.Compile.CLI --parallel
+          fi
 
       - name: Compiler matches upstream
         run: |
