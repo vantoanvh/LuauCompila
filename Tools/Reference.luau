@@ -19,7 +19,7 @@ const Corpus = require("./Corpus")
 
 export type Answer = { Succeeded: boolean, Output: string }
 
-const CompilerPath = "Reference/build/luau-compile.exe"
+const CompilerPath = if Fs.exists("Reference/build/luau-compile.exe") then "Reference/build/luau-compile.exe" else "Reference/build/luau-compile"
 const CacheDirectory = ".cache/Reference"
 
 local CompilerStamp: string? = nil

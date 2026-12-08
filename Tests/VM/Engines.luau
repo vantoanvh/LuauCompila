@@ -17,6 +17,7 @@ const Fiu = require("./Fiu")
 const VM = require("../../Source/VM")
 const BakedVM = require("../../Source/BakedVM")
 const NewEnvironment = require("./Environment")
+const Corpus = require("../../Tools/Corpus")
 const Luau = require("@lute/luau")
 const Fs = require("@lute/fs")
 const Process = require("@lute/process")
@@ -74,11 +75,8 @@ end
 const function RunStock(Name: string, Source: string): (string, number?)
 	const Executable = if Fs.exists(`{StockLuau}.exe`) then `{StockLuau}.exe` else StockLuau
 	const Driver = `{DriverDirectory}/{string.gsub(Name, "[^%w]", "_")}.luau`
-	const DescribeFile = Fs.open("Tests/VM/Describe.luau", "r")
-	const DescribeSource = Fs.read(DescribeFile)
+	const DescribeSource = Corpus.ReadFile("Tests/VM/Describe.luau")
 	const Globals: { string } = {}
-
-	Fs.close(DescribeFile)
 
 	table.insert(Globals, "class = class")
 
@@ -106,14 +104,8 @@ const function RunStock(Name: string, Source: string): (string, number?)
 		"end",
 	}, "\n")
 
-	if not Fs.exists(DriverDirectory) then
-		pcall(Fs.mkdir, DriverDirectory)
-	end
-
-	const Handle = Fs.open(Driver, "w")
-
-	Fs.write(Handle, Script)
-	Fs.close(Handle)
+	Corpus.MakeDirectory(DriverDirectory)
+	Corpus.WriteFile(Driver, Script)
 
 	const Output = Process.run({ Executable, StockFlags, Driver })
 	const Text = string.gsub(Output.stdout, "\r\n", "\n")
