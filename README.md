@@ -59,6 +59,22 @@ Supports bytecode versions 3-14 and 100. Closures are native Luau functions, so 
 
 To run classes, add the library to `Env`: `Env.class = VM.ClassLibrary` (or `BakedVM.ClassLibrary`).
 
+### Env
+
+`Env` is the table of globals the loaded code runs against. `{}` gives it none, so `print` is nil. Pass any table:
+
+```luau
+local Main = VM.Load(Bytecode, {
+    print = print,
+    math = math,
+    Extra = 5,
+})
+```
+
+- Globals are read and written with normal indexing, so metatables work: `setmetatable({ Extra = 5 }, { __index = Defaults })`.
+- Globals the code only reads are resolved once at `Load`, including `math.floor`. Set up `Env` before loading; later changes aren't seen.
+- Assignments to globals always go to `Env`.
+
 ### Limitations
 
 - No type checking or native code generation.
