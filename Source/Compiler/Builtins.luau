@@ -125,6 +125,12 @@ const FunctionIds = {
 	MATH_ISFINITE = 93,
 	TABLE_CREATE = 133,
 	TABLE_CLEAR = 134,
+	BUFFER_READVECTORF32X2 = 135,
+	BUFFER_READVECTORF32X3 = 136,
+	BUFFER_READVECTORF32X4 = 137,
+	BUFFER_WRITEVECTORF32X2 = 138,
+	BUFFER_WRITEVECTORF32X3 = 139,
+	BUFFER_WRITEVECTORF32X4 = 140,
 }
 
 -- from Builtins.cpp:getBuiltinFunctionId
@@ -227,6 +233,12 @@ const LibraryIds = {
 		writef32 = FunctionIds.BUFFER_WRITEF32,
 		readf64 = FunctionIds.BUFFER_READF64,
 		writef64 = FunctionIds.BUFFER_WRITEF64,
+		readvectorf32x2 = FunctionIds.BUFFER_READVECTORF32X2,
+		readvectorf32x3 = FunctionIds.BUFFER_READVECTORF32X3,
+		readvectorf32x4 = FunctionIds.BUFFER_READVECTORF32X4,
+		writevectorf32x2 = FunctionIds.BUFFER_WRITEVECTORF32X2,
+		writevectorf32x3 = FunctionIds.BUFFER_WRITEVECTORF32X3,
+		writevectorf32x4 = FunctionIds.BUFFER_WRITEVECTORF32X4,
 	},
 	vector = {
 		create = FunctionIds.VECTOR,
@@ -355,13 +367,25 @@ const InfoGroups = {
 			FunctionIds.BUFFER_READU32,
 			FunctionIds.BUFFER_READF32,
 			FunctionIds.BUFFER_READF64,
+			FunctionIds.BUFFER_READVECTORF32X2,
+			FunctionIds.BUFFER_READVECTORF32X3,
+			FunctionIds.BUFFER_READVECTORF32X4,
 			FunctionIds.VECTOR_CROSS,
 			FunctionIds.VECTOR_DOT,
 		},
 	},
 	{
 		Info = vector.create(3, 0, 1),
-		Ids = { FunctionIds.BUFFER_WRITEU8, FunctionIds.BUFFER_WRITEU16, FunctionIds.BUFFER_WRITEU32, FunctionIds.BUFFER_WRITEF32, FunctionIds.BUFFER_WRITEF64 },
+		Ids = {
+			FunctionIds.BUFFER_WRITEU8,
+			FunctionIds.BUFFER_WRITEU16,
+			FunctionIds.BUFFER_WRITEU32,
+			FunctionIds.BUFFER_WRITEF32,
+			FunctionIds.BUFFER_WRITEF64,
+			FunctionIds.BUFFER_WRITEVECTORF32X2,
+			FunctionIds.BUFFER_WRITEVECTORF32X3,
+			FunctionIds.BUFFER_WRITEVECTORF32X4,
+		},
 	},
 	{
 		Info = vector.create(3, 1, 1),

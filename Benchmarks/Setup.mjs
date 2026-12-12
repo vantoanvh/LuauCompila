@@ -5,7 +5,7 @@ import path from "node:path";
 import { Rivals, check, run, write } from "./Shared.mjs";
 
 export const Releases = {
-	host: "0.749", // runs every benchmark, and is the version our compiler and Ouro's target
+	host: "0.750", // runs every benchmark, and is the version our compiler and Ouro's target
 	shared: "0.718", // compiles the bytecode every VM runs; LuauCeption's version, and the version 9 Finu reads
 };
 

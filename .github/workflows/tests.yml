@@ -11,7 +11,7 @@ permissions:
 
 env:
   LUTE_VERSION: v1.0.1-nightly.20261120
-  LUAU_VERSION: "0.749"
+  LUAU_VERSION: "0.750"
 
 jobs:
   tests:

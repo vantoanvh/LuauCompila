@@ -41,7 +41,7 @@ export type Engine = {
 
 const ChunkName = "=Case"
 
-const StockLuau = "Benchmarks/Rivals/luau/0.749/luau"
+const StockLuau = "Benchmarks/Rivals/luau/0.750/luau"
 const StockFlags = "--fflags=DebugLuauUserDefinedClasses=true,DebugLuauUserDefinedClassesRuntime=true"
 const DriverDirectory = ".cache/vm-classes"
 

@@ -2,7 +2,7 @@
 
 A Luau compiler and bytecode interpreters, written entirely in Luau.
 
-- **Compiler**: a clean port of the upstream Luau [0.749](https://github.com/luau-lang/luau/releases/tag/0.749) parser and compiler, aiming for byte-for-byte identical output and matching errors.
+- **Compiler**: a clean port of the upstream Luau [0.750](https://github.com/luau-lang/luau/releases/tag/0.750) parser and compiler, aiming for byte-for-byte identical output and matching errors.
 - **VM**: a direct-threaded interpreter that decodes instructions into closures.
 - **BakedVM**: a faster, generated variant with register operands baked into handlers.
 
@@ -78,7 +78,7 @@ local Main = VM.Load(Bytecode, {
 ### Limitations
 
 - No type checking or native code generation.
-- Compiler flags are fixed to upstream's 0.749 CLI defaults.
+- Compiler flags are fixed to upstream's 0.750 CLI defaults.
 - Source files must be smaller than 16 MB.
 - No debugging hooks, breakpoints or coverage.
 - Runtime errors and `debug` functions reference interpreter frames.
@@ -139,12 +139,12 @@ Run interpreter tests against stock Luau, Fiu, VM and BakedVM:
 lute run Tests/VM/Run.luau
 ```
 
-Class tests use the Luau 0.749 CLI, downloaded by the benchmark setup, instead of Fiu.
+Class tests use the Luau 0.750 CLI, downloaded by the benchmark setup, instead of Fiu.
 
-To compare the compiler against upstream, build Luau 0.749:
+To compare the compiler against upstream, build Luau 0.750:
 
 ```sh
-git clone --branch 0.749 https://github.com/luau-lang/luau Reference/luau
+git clone --branch 0.750 https://github.com/luau-lang/luau Reference/luau
 cmake -S Reference/luau -B Reference/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build Reference/build --target Luau.Compile.CLI
 ```

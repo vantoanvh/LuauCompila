@@ -2,7 +2,7 @@
 
 ## Luau
 
-Source/Ast and Source/Compiler are a port of the Luau parser and compiler (https://github.com/luau-lang/luau, release 0.749). Tests/Corpus/Snippets holds string literals extracted from Luau's tests/Compiler.test.cpp and tests/Parser.test.cpp. Source/Ast/Confusables.luau is generated from Luau's Ast/src/Confusables.cpp. Source/VM.luau, Source/BakedVM and Tests/VM/Fiu.luau follow the bytecode format and semantics of Luau's VM.
+Source/Ast and Source/Compiler are a port of the Luau parser and compiler (https://github.com/luau-lang/luau, release 0.750). Tests/Corpus/Snippets holds string literals extracted from Luau's tests/Compiler.test.cpp and tests/Parser.test.cpp. Source/Ast/Confusables.luau is generated from Luau's Ast/src/Confusables.cpp. Source/VM.luau, Source/BakedVM and Tests/VM/Fiu.luau follow the bytecode format and semantics of Luau's VM.
 
 ```
 MIT License

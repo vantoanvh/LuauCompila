@@ -193,6 +193,9 @@ const BuiltinResultGroups = {
 			Builtins.FunctionIds.VECTOR_MIN,
 			Builtins.FunctionIds.VECTOR_MAX,
 			Builtins.FunctionIds.VECTOR_LERP,
+			Builtins.FunctionIds.BUFFER_READVECTORF32X2,
+			Builtins.FunctionIds.BUFFER_READVECTORF32X3,
+			Builtins.FunctionIds.BUFFER_READVECTORF32X4,
 		},
 	},
 }
